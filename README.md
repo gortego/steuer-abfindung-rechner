@@ -431,7 +431,13 @@ outflows and income for each partner separately; no per-partner amount is split
   (ALG1), Kurzarbeitergeld, Insolvenzgeld, Krankengeld, Mutterschaftsgeld,
   Elterngeld and comparable German benefits. They are added tax-free to net and
   raise the tax rate on the remaining income through the Progressionsvorbehalt; unused
-  employee allowance reduces the progression amount. Benefits outside the
+  employee allowance reduces the progression amount. In the severance year the
+  employee allowance is applied first to the Abfindung, so it reduces the taxable
+  Abfindung and the full benefit enters the progression amount (§ 32b Abs. 2
+  Satz 1 Nr. 1 EStG; BFH 25.09.2014 III R 61/12). Deductions that the
+  no-severance scenario could not use – employee allowance, special-expenses
+  allowance and Vorsorgepauschale – are therefore carried into the severance
+  year instead of being lost at the zero floor. Benefits outside the
   grouped statutory list are excluded. Income fields carry a green
   `+ Einnahme` badge; expense/loss fields carry a red `− Ausgabe` badge, so the
   meaning does not rely on colour alone.
@@ -679,14 +685,23 @@ are shown for both assessment modes:
 
 - **Regular (mit Abfindung):** the full amount is added to `zvE` and the tax
   comes directly from the Grundtabelle (individual) or Splittingtabelle (joint).
-- **Fünftelregelung (§ 34 EStG):** the tax attributable to the severance is
+- **Fünftelregelung (§ 34 EStG):** with `Z` = taxable income without the
+  extraordinary part and `A_ext` = extraordinary severance:
 
   ```text
-  ESt_total = 5 × ESt(zvE + A/5) − 4 × ESt(zvE)
+  ESt_total = 5 × ESt(Z + A_ext/5) − 4 × ESt(Z)
   ```
 
-  For joint assessment, the sum of both severance payments is added to the
-  joint `zvE`, and the resulting joint tax is allocated by income share.
+  The severance-year `zvE` is rebuilt from the raw values, so deductions that
+  the no-severance scenario could not use – above all the employee allowance
+  when there is no salary – reduce the Abfindung instead of being lost at the
+  zero floor. `A_ext` is the severance after those deductions and `Z` the
+  remaining ordinary income. The employee allowance therefore counts as
+  deductible against employment income, so the full wage replacement benefit
+  enters the Progressionsvorbehalt (§ 32b Abs. 2 Satz 1 Nr. 1 EStG; BFH
+  25.09.2014 III R 61/12). For joint assessment, the sum of both severance
+  payments is added to the joint `zvE`, and the resulting joint tax is
+  allocated by income share.
 
 Because the tax is modified, SolZu is derived from the resulting ESt by an
 inverse lookup in the same embedded table, so the Freigrenze and

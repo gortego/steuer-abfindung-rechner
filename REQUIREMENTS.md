@@ -236,7 +236,13 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   private Krankentagegeld, pauschal versteuerte Minijobs and foreign/treaty
   income are excluded. The amounts are added tax-free to net but raise the tax
   rate on remaining income via the Progressionsvorbehalt. Unused employee
-  allowance reduces the progression amount. Income fields carry a green
+  allowance reduces the progression amount. In the severance year the allowance
+  is applied first to the Abfindung, so it reduces the taxable Abfindung and the
+  full wage replacement benefit enters the progression amount (§ 32b Abs. 2
+  Satz 1 Nr. 1 EStG; BFH 25.09.2014 III R 61/12). Unused deductions of the
+  no-severance scenario – employee allowance, Sonderausgaben-Pauschbetrag and
+  Vorsorgepauschale – are carried over instead of being lost to the zero floor.
+  Income fields carry a green
   `+ Einnahme` badge and green left border; every expense/loss field has a red
   `− Ausgabe` badge and red left border. The written badge carries the meaning,
   so colour is never the only cue.

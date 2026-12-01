@@ -1283,6 +1283,7 @@ function taxScenario(mode, people, children, childUnder25, year, state, kvZusatz
     return {
       person, sv, minijob: mj, taxGross, effectiveGross,
       insurance, vsp, werbung, kvPrepay, rvCap, rvExtra, alg, progression,
+      usedPauschale,
       rentalLoss, rentalProfit, interest, businessShare, rawZve, zveBeforeDonation,
       einkuenfte, donationCap: Math.max(0, einkuenfte) * donationRate,
       capitalEst: capitalEstFor(interest, p),
@@ -1308,6 +1309,7 @@ function taxScenario(mode, people, children, childUnder25, year, state, kvZusatz
     x.zve = Math.max(0, x.zveBeforeDonation - allowed);
   });
 
+  const zveBeforeKfb = base.map(x => x.zve);
   let kfbChildren = 0;
   for (let c = 0; c < children; c++) {
     const saving = mode === "individual"
@@ -1326,6 +1328,11 @@ function taxScenario(mode, people, children, childUnder25, year, state, kvZusatz
       break;
     }
   }
+  // Der tatsächlich abgezogene Kinderfreibetrag wird im Abfindungsjahr erneut
+  // angesetzt, weil dort das zvE aus den Rohwerten neu berechnet wird.
+  base.forEach((x, i) => {
+    x.kfbDeduction = Math.max(0, zveBeforeKfb[i] - x.zve);
+  });
 
   const kgChildren = children - kfbChildren;
   const totalZve = base.reduce((s, x) => s + x.zve, 0);
@@ -1376,44 +1383,69 @@ function taxScenario(mode, people, children, childUnder25, year, state, kvZusatz
   };
 }
 
+/* Steuerbemessungsgrundlage einer Person im Abfindungsjahr. Die im Szenario
+   ohne Abfindung nicht verbrauchten Abzüge – vor allem der
+   Arbeitnehmer-Pauschbetrag bei fehlendem Gehalt – mindern jetzt die Abfindung
+   (BFH 25.09.2014 III R 61/12; Haufe § 34 EStG). Der Pauschbetrag gilt damit als
+   bei den Einkünften aus nichtselbständiger Arbeit abziehbar und kürzt die
+   steuerfreien Lohnersatzleistungen nicht mehr (§ 32b Abs. 2 Satz 1 Nr. 1
+   EStG). `extra` ist der außerordentliche Teil der Abfindung für die
+   Fünftelregelung, `ordinary` das zvE ohne diesen Teil. */
+function severanceTaxBase(x, abfindung, params) {
+  const A = Math.max(0, abfindung);
+  const zve = Math.max(0, (x.rawZve || 0) + A - (x.donation || 0) -
+                        (x.kfbDeduction || 0));
+  const usedPauschale = Math.min(params.pauschale,
+    Math.max(0, x.taxGross) + A + (x.werbung || 0));
+  const progression = Math.max(0,
+    (x.alg || 0) - Math.max(0, params.pauschale - usedPauschale));
+  return { zve, progression, ordinary: x.zve, extra: Math.max(0, zve - x.zve) };
+}
+
 /* Szenario mit einmaliger Abfindung. `base` ist das Ergebnis ohne Abfindung
-   (gleiche Personen/Kinder), damit zvE, Versicherung und Günstigerprüfung
-   unverändert bleiben. Fünftelregelung nach § 34 EStG:
-     ESt = 5 × ESt(zvE + A/5) − 4 × ESt(zvE)
+   (gleiche Personen/Kinder), damit Versicherung und Günstigerprüfung
+   unverändert bleiben. Das zvE wird jedoch aus den Rohwerten neu gebildet,
+   damit ungenutzte Abzüge die Abfindung mindern. Fünftelregelung nach § 34 EStG:
+     ESt = 5 × ESt(zvE ohne Abfindung + A/5) − 4 × ESt(zvE ohne Abfindung)
    Bei Zusammenveranlagung wird die Summe der Abfindungen dem gemeinsamen zvE
    zugerechnet; die resultierende ESt wird anschließend anteilig aufgeteilt.
    Zinsen bleiben außen vor und werden mit Abgeltungsteuer belastet. */
 function severanceScenario(base, mode, abfindungen, fuenftel, year, state) {
+  const params = PARAMS[year];
   const tariff = mode === "joint" ? "split" : "grund";
   const A = abfindungen.slice();
   const totalA = A.reduce((s, x) => s + x, 0);
   const baseZve = base.results.map(x => x.zve);
+  const taxBases = base.results.map((x, i) => severanceTaxBase(x, A[i] || 0, params));
   const n = base.results.length;
   const churchRate = state.kirchensteuer / 100;
   const baseProgressiveEst = base.results.reduce((s, x) => s + x.est, 0);
   const baseProgressiveSolzu = base.results.reduce((s, x) => s + x.solzu, 0);
+  const totalZve = taxBases.reduce((s, t) => s + t.zve, 0);
+  const totalExtra = taxBases.reduce((s, t) => s + t.extra, 0);
+  const totalProgression = taxBases.reduce((s, t) => s + t.progression, 0);
 
-  const totalProgression = base.totalProgression || 0;
   let progressiveEsts, totalProgressiveEst;
   if (mode === "individual") {
     progressiveEsts = base.results.map((x, i) => {
+      const tb = taxBases[i];
       if (A[i] <= 0) return x.est;
-      const full = taxAt(year, tariff, Math.max(0, baseZve[i] + A[i]), x.progression).est;
-      if (!fuenftel) return full;
-      return 5 * taxAt(year, tariff, Math.max(0, baseZve[i] + A[i] / 5), x.progression).est - 4 * x.est;
+      if (!fuenftel) return taxAt(year, tariff, tb.zve, tb.progression).est;
+      return 5 * taxAt(year, tariff, tb.ordinary + tb.extra / 5, tb.progression).est -
+             4 * taxAt(year, tariff, tb.ordinary, tb.progression).est;
     });
     totalProgressiveEst = progressiveEsts.reduce((s, v) => s + v, 0);
   } else {
     if (totalA <= 0) {
       totalProgressiveEst = baseProgressiveEst;
     } else if (!fuenftel) {
-      totalProgressiveEst = taxAt(year, tariff, Math.max(0, base.totalZve + totalA), totalProgression).est;
+      totalProgressiveEst = taxAt(year, tariff, totalZve, totalProgression).est;
     } else {
-      totalProgressiveEst = 5 * taxAt(year, tariff, Math.max(0, base.totalZve + totalA / 5), totalProgression).est -
-                           4 * baseProgressiveEst;
+      totalProgressiveEst = 5 * taxAt(year, tariff, base.totalZve + totalExtra / 5, totalProgression).est -
+                           4 * taxAt(year, tariff, base.totalZve, totalProgression).est;
     }
-    progressiveEsts = base.results.map(x => base.totalZve > 0
-      ? totalProgressiveEst * (x.zve / base.totalZve) : totalProgressiveEst / n);
+    progressiveEsts = base.results.map((x, i) => totalZve > 0
+      ? totalProgressiveEst * (taxBases[i].zve / totalZve) : totalProgressiveEst / n);
   }
 
   const capitalEsts = base.results.map(x => x.capitalEst || 0);
@@ -1428,8 +1460,7 @@ function severanceScenario(base, mode, abfindungen, fuenftel, year, state) {
       ? (A[i] <= 0 ? x.solzu : solzuForEst(year, tariff, progressiveEsts[i]))
       : totalA <= 0
         ? x.solzu
-        : totalJointSolzu * ((base.totalZve + totalA) > 0
-            ? ((baseZve[i] + A[i]) / (base.totalZve + totalA)) : 1 / n);
+        : totalJointSolzu * (totalZve > 0 ? (taxBases[i].zve / totalZve) : 1 / n);
     const capitalSolzu = incrementalSolzu(year, tariff, progressiveEsts[i], capitalEst);
     const capitalKist = churchTaxFor(x.person.church, capitalEst, state);
     const kist = (totalA <= 0 && A[i] <= 0) ? x.kist
@@ -1438,10 +1469,12 @@ function severanceScenario(base, mode, abfindungen, fuenftel, year, state) {
     const net = grossForNet(x) - insuranceCost(x) - x.costs -
                 ests[i] - solzu - kist - capitalKist + A[i] + x.alg +
                 (x.rentalProfit || 0) + (x.interest || 0);
-    const zve = baseZve[i] + A[i];
+    const tb = taxBases[i];
+    const zve = tb.zve;
     return {
       ...x,
-      zve, baseZve: baseZve[i], fifthZve: fuenftel && A[i] > 0 ? baseZve[i] + A[i] / 5 : zve,
+      zve, baseZve: baseZve[i], progression: tb.progression,
+      fifthZve: fuenftel && tb.extra > 0 ? tb.ordinary + tb.extra / 5 : zve,
       abfindung: A[i], est: ests[i], progressiveEst: progressiveEsts[i],
       capitalEst, solzu, capitalSolzu, kist, capitalKist, net,
       marginal: marginalRate(year, tariff, zve)
@@ -1455,7 +1488,7 @@ function severanceScenario(base, mode, abfindungen, fuenftel, year, state) {
     mode, results, hasAbfindung: true, fuenftel, totalAbfindung: totalA,
     totalProgression, totalCosts: base.totalCosts, totalAlg: base.totalAlg,
     kindergeld: base.kindergeld, kgChildren: base.kgChildren, kfbChildren: base.kfbChildren,
-    totalZve: base.totalZve + totalA,
+    totalZve,
     totalProgressiveEst: results.reduce((s, x) => s + x.progressiveEst, 0),
     totalEst: totalEstAll, totalCapitalEst: results.reduce((s, x) => s + x.capitalEst, 0),
     totalSolzu: totalSolzuAll, totalCapitalSolzu: results.reduce((s, x) => s + x.capitalSolzu, 0),
@@ -1472,33 +1505,35 @@ function severanceScenario(base, mode, abfindungen, fuenftel, year, state) {
    aufwendigen Detailobjekte. Die Formeln sind identisch; die Heatmap braucht
    pro Zelle vier Varianten und muss beim Ziehen der Regler flüssig bleiben. */
 function severanceNet(base, mode, abfindungen, fuenftel, year, state) {
+  const params = PARAMS[year];
   const A = abfindungen.slice();
   const totalA = A.reduce((s, x) => s + x, 0);
   if (totalA <= 0) return base.totalNet;
   const tariff = mode === "joint" ? "split" : "grund";
-  const baseZve = base.results.map(x => x.zve);
+  const taxBases = base.results.map((x, i) => severanceTaxBase(x, A[i] || 0, params));
   const n = base.results.length;
   const churchRate = state.kirchensteuer / 100;
-  const baseProgressiveEst = base.results.reduce((s, x) => s + x.est, 0);
-
-  const totalProgression = base.totalProgression || 0;
+  const totalZve = taxBases.reduce((s, t) => s + t.zve, 0);
+  const totalExtra = taxBases.reduce((s, t) => s + t.extra, 0);
+  const totalProgression = taxBases.reduce((s, t) => s + t.progression, 0);
   let progressiveEsts, totalProgressiveEst;
   if (mode === "individual") {
     progressiveEsts = base.results.map((x, i) => {
+      const tb = taxBases[i];
       if (A[i] <= 0) return x.est;
-      const full = taxAt(year, tariff, Math.max(0, baseZve[i] + A[i]), x.progression).est;
       return fuenftel
-        ? 5 * taxAt(year, tariff, Math.max(0, baseZve[i] + A[i] / 5), x.progression).est - 4 * x.est
-        : full;
+        ? 5 * taxAt(year, tariff, tb.ordinary + tb.extra / 5, tb.progression).est -
+          4 * taxAt(year, tariff, tb.ordinary, tb.progression).est
+        : taxAt(year, tariff, tb.zve, tb.progression).est;
     });
     totalProgressiveEst = progressiveEsts.reduce((s, v) => s + v, 0);
   } else {
     totalProgressiveEst = fuenftel
-      ? 5 * taxAt(year, tariff, Math.max(0, base.totalZve + totalA / 5), totalProgression).est -
-        4 * baseProgressiveEst
-      : taxAt(year, tariff, Math.max(0, base.totalZve + totalA), totalProgression).est;
-    progressiveEsts = base.results.map(x => base.totalZve > 0
-      ? totalProgressiveEst * (x.zve / base.totalZve) : totalProgressiveEst / n);
+      ? 5 * taxAt(year, tariff, base.totalZve + totalExtra / 5, totalProgression).est -
+        4 * taxAt(year, tariff, base.totalZve, totalProgression).est
+      : taxAt(year, tariff, totalZve, totalProgression).est;
+    progressiveEsts = base.results.map((x, i) => totalZve > 0
+      ? totalProgressiveEst * (taxBases[i].zve / totalZve) : totalProgressiveEst / n);
   }
 
   const totalJointSolzu = mode === "joint" ? solzuForEst(year, tariff, totalProgressiveEst) : 0;
@@ -1507,8 +1542,8 @@ function severanceNet(base, mode, abfindungen, fuenftel, year, state) {
     const capitalEst = x.capitalEst || 0;
     const progressiveSolzu = mode === "individual"
       ? (A[i] <= 0 ? x.solzu : solzuForEst(year, tariff, progressiveEsts[i]))
-      : totalJointSolzu * (base.totalZve + totalA > 0
-          ? ((baseZve[i] + A[i]) / (base.totalZve + totalA)) : 1 / n);
+      : totalJointSolzu * (totalZve > 0
+          ? (taxBases[i].zve / totalZve) : 1 / n);
     const capitalSolzu = incrementalSolzu(year, tariff, progressiveEsts[i], capitalEst);
     const capitalKist = churchTaxFor(x.person.church, capitalEst, state);
     const kist = x.person.church ? progressiveEsts[i] * churchRate : 0;
