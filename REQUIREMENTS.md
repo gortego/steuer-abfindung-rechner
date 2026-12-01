@@ -493,7 +493,9 @@ Provide a dependency-free HTML calculator that compares, for two partners:
 ## 10. Calculation rules
 
 - ESt, SolZu and KiSt come from embedded 1000 €-step PDF tables with linear
-  interpolation.
+  interpolation. The Grundfreibetrag is an exact zero knot between the rows
+  (doubled for the Splittingtabelle), so incomes at or below it produce no tax
+  and the § 34 Abs. 1 Satz 3 threshold without other income is exact.
 - When joint assessment is enabled, both assessment modes are computed and the
   better net result is used; when disabled, only individual assessment is
   computed. Joint Splitting tax is allocated by `zvE` share. The report explains
@@ -525,9 +527,30 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   for each assessment mode; the user selects nothing, the more favourable net
   result is used everywhere. The detailed **Abfindung** tab still lists all
   three treatments (ohne Abfindung / mit Fünftel / ohne Fünftel). The report
-  frames the Fünftelregelung as a possible income-tax declaration treatment,
-  not automatic payroll withholding, and repeats that its statutory conditions
-  and the legal Günstigerprüfung are not checked.
+  frames the Fünftelregelung as the income-tax assessment treatment, not
+  automatic payroll withholding: since 2025 the employer withholds the full
+  wage tax (§ 39b EStG), so the displayed net is the annual net after the
+  assessment, not the payout at termination.
+- The Abfindung tab contains a collapsible **Voraussetzungen der
+  Fünftelregelung** panel. It must separate implemented rules from documented
+  ones and state that these statutory conditions are not verified
+  automatically:
+  - **Zusammenballung:** one-off receipt, and salary + severance + ALG1 above
+    ordinary income (normally the prior year). If it fails, the column
+    **ohne Fünftelregelung** applies.
+  - Genuine severance under § 24 No. 1 EStG only; wage arrears, holiday pay,
+    Christmas pay and bonuses are ordinary wages.
+  - A planned split over two years is harmful; only a minor instalment up to
+    10 % is harmless (BMF letter of 01.11.2013).
+  - No severance allowance (abolished in 2006).
+  - § 34 Abs. 1 Satz 3 EStG is implemented: a negative remaining `zvE` is set
+    to zero, so `ESt = 5 × ESt(A_ext/5)`; without other income the severance is
+    tax-free up to roughly 63,000 EUR in 2026.
+  - § 3 No. 28 EStG (half of an employer pension contribution tax-free) is not
+    modelled.
+- The report must not claim a statutory **Günstigerprüfung** for the
+  Fünftelregelung. When its conditions are met, § 34 Abs. 1 EStG applies
+  ex officio. Showing both variants is a comparison, not a legal election.
 - Abfindung has no social contributions. This models a genuine severance on loss
   of employment; the report warns that wage arrears, holiday pay or disguised
   salary would be contribution-liable and are not modelled.

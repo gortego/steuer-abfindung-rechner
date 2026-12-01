@@ -363,8 +363,13 @@ the older tables support the timeline and verification. Each row contains:
 zvE | ESt | SolZu | KiSt 8% | KiSt 9%
 ```
 
-The app uses linear interpolation between the 1,000 EUR steps. Below the first
-step the tax is zero; above the last step the slope of the final segment is
+The app uses linear interpolation between the 1,000 EUR steps. The
+Grundfreibetrag (12,348 EUR in 2026, doubled for the Splittingtabelle) sits
+between two rows and is inserted as an exact zero knot, so no tax is reported
+below the statutory threshold; without that knot the 12,000 EUR and 13,000 EUR
+rows would already imply positive tax at 12,348 EUR. With an Abfindung and no
+other income this makes the § 34 Abs. 1 Satz 3 zero-tax threshold exact
+(63,006 EUR in 2026). Above the last step the slope of the final segment is
 continued. The user-selected 1,000 EUR accuracy requirement is therefore met
 while avoiding visible jumps between table rows.
 
@@ -709,12 +714,33 @@ Anstiegsklausel remain exactly as in the PDF. Church tax is `ESt × 8%/9%` as
 usual. The child-allowance decision and social contributions are taken from
 the scenario without severance; this is a deliberate simplification.
 
-The report always shows all six combinations. The Fünftelregelung is modelled
-as a possible treatment in the income-tax declaration, not as automatic payroll
-withholding. In reality it may only be used when it is more favourable
-(§ 34 Abs. 1 Satz 5 EStG) and only if the statutory conditions apply — neither
-is checked by this tool. A callout compares the regular and fifth-based tax for
-each assessment mode.
+The report always shows all six combinations and a collapsible
+**Voraussetzungen der Fünftelregelung** panel that separates the rules the model
+implements from the ones it only documents. The Fünftelregelung is modelled as
+the income-tax assessment treatment, not as payroll withholding: since 2025 the
+employer withholds the full wage tax (§ 39b EStG), and the advantage only
+arrives with the assessment. The displayed net is therefore the annual net after
+the assessment, not the amount paid out at termination. Once the statutory
+conditions are met, § 34 Abs. 1 EStG applies ex officio; there is no legal
+"only if more favourable" test, and the report no longer claims one. The
+following conditions are not verified automatically:
+
+- **Zusammenballung:** the severance must flow in one year, and salary,
+  severance and ALG1 together must exceed ordinary income (normally the prior
+  year). If this fails, the column **ohne Fünftelregelung** applies.
+- **Genuine severance** under § 24 No. 1 EStG; wage arrears, holiday pay,
+  Christmas pay and bonuses are ordinary wages.
+- **One-off payment:** a planned split over two years is harmful; only a minor
+  instalment of up to 10 % is harmless (BMF letter of 01.11.2013).
+- **No allowance:** the severance allowance was abolished in 2006.
+- **§ 34 Abs. 1 Satz 3 EStG:** if the remaining `zvE` is negative, it is set to
+  zero and the fifth of the severance is taxed; without other income the
+  severance stays tax-free up to roughly 63,000 EUR in 2026.
+- **§ 3 No. 28 EStG:** a tax-free half of a severance paid by the employer into
+  the pension scheme is not modelled; voluntary additional pension
+  contributions can be entered as a special expense.
+
+A callout compares the regular and fifth-based tax for each assessment mode.
 
 ## Parameters and sources
 

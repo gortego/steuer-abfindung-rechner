@@ -982,11 +982,18 @@ function annotateAcronyms(root = document.body) {
   });
 }
 
-/* Lineare Interpolation zwischen den 1.000-€-Stützstellen der amtlichen Tabellen. */
+/* Lineare Interpolation zwischen den 1.000-€-Stützstellen der amtlichen Tabellen.
+   Der Grundfreibetrag liegt zwischen zwei Tabellenzeilen (2026: 12.348 €
+   zwischen 12.000 € und 13.000 €). Er ist eine exakte Nullstelle und wird als
+   zusätzlicher Knoten verwendet; sonst würde die Interpolation schon unterhalb
+   des Grundfreibetrags eine positive Steuer liefern. */
 function lookup(year, tariff, zve) {
   const rows = TABLES[year][tariff];
+  const factor = tariff === "split" ? 2 : 1;
+  const grundfreibetrag = PARAMS[year].grundfreibetrag * factor;
   const first = rows[0][0], last = rows[rows.length - 1][0];
-  if (zve <= first) return { est: 0, solzu: 0, kist8: 0, kist9: 0 };
+  const zero = { est: 0, solzu: 0, kist8: 0, kist9: 0 };
+  if (zve <= Math.max(first, grundfreibetrag)) return zero;
   if (zve >= last) {
     const a = rows[rows.length - 2], b = rows[rows.length - 1];
     const t = (zve - a[0]) / (b[0] - a[0]);
@@ -997,8 +1004,14 @@ function lookup(year, tariff, zve) {
       kist9: a[4] + (b[4] - a[4]) * t
     };
   }
-  const i = Math.floor((zve - first) / CONFIG.general.table_step);
-  const a = rows[i], b = rows[i + 1];
+  const i = Math.min(
+    Math.max(Math.floor((zve - first) / CONFIG.general.table_step), 0),
+    rows.length - 2
+  );
+  const b = rows[i + 1];
+  const a = rows[i][0] < grundfreibetrag && grundfreibetrag < b[0]
+    ? [grundfreibetrag, 0, 0, 0, 0]
+    : rows[i];
   const t = (zve - a[0]) / (b[0] - a[0]);
   return {
     est: a[1] + (b[1] - a[1]) * t,
@@ -1833,6 +1846,23 @@ function renderAbfindung(input, individual, joint, params, jointAllowed = true) 
     html += `<div class="callout warn">Es ist noch keine Abfindung eingetragen. Alle ${jointAllowed ? "sechs" : "drei"} Spalten sind deshalb gleich; trage oben einen Betrag ein, um die Wirkung zu sehen.</div>`;
   }
 
+  html += `<details class="abfindung-scope">
+    <summary>Voraussetzungen der Fünftelregelung: was dieses Modell prüft und was nicht</summary>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Gesetzliche Regel</th><th>Umsetzung in diesem Rechner</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Zusammenballung:</strong> Die Abfindung fließt in einem Jahr zu, und Lohn, Abfindung und ALG1 des Jahres liegen zusammen über dem Einkommen bei normalem Verlauf (in der Regel das Vorjahr).</td><td>Nicht automatisch geprüft. Das Modell unterstellt eine einmalige Zahlung im gewählten Jahr. Liegt die Summe nicht über deinem Vorjahreseinkommen, ist die Spalte <em>ohne Fünftelregelung</em> maßgeblich.</td></tr>
+        <tr><td><strong>Echte Entschädigung</strong> für entgangene Einnahmen (§ 24 Nr. 1 EStG).</td><td>Als echte Abfindung modelliert. Rückständiger Lohn, Urlaubsabgeltung, anteiliges Weihnachtsgeld und Tantiemen sind nicht begünstigt und hier nicht getrennt erfassbar.</td></tr>
+        <tr><td><strong>Einmalige Zahlung:</strong> Eine geplante Auszahlung in zwei Jahren ist schädlich; unschädlich ist nur eine geringfügige Teilzahlung bis 10 % (BMF-Schreiben vom 01.11.2013).</td><td>Nur eine Einmalzahlung im gewählten Steuerjahr; eine Ratenzahlung über mehrere Jahre ist nicht abgebildet.</td></tr>
+        <tr><td><strong>Kein Freibetrag:</strong> Die Abfindung ist voll steuerpflichtiger Arbeitslohn; den Abfindungsfreibetrag gibt es seit 2006 nicht mehr.</td><td>Kein Freibetrag angesetzt; die Abfindung erhöht das zvE in voller Höhe, abzüglich der ihr zugeordneten Abzüge.</td></tr>
+        <tr><td><strong>Seit 2025 kein Fünftel im Lohnsteuerabzug</strong> (§ 39b EStG). Der Vorteil kommt erst mit dem Steuerbescheid.</td><td>Das ausgewiesene Netto ist das Jahresnetto nach Steuerbescheid. Der Arbeitgeber behält bei der Auszahlung zunächst die volle Lohnsteuer ein; die Erstattung ist hier bereits enthalten.</td></tr>
+        <tr><td><strong>Negatives verbleibendes zvE</strong> (§ 34 Abs. 1 Satz 3 EStG): Ist das zvE ohne Abfindung negativ, wird nur ein Fünftel der Abfindung besteuert.</td><td>Umgesetzt: Das verbleibende zvE beginnt bei 0, daher gilt ohne Gehalt <code>ESt = 5 × ESt(A_ext/5)</code>. 2026 bleibt die Abfindung ohne weiteres Einkommen bis rund 63.000 € steuerfrei.</td></tr>
+        <tr><td><strong>Arbeitgeberzahlung in die Rentenversicherung</strong> (§ 3 Nr. 28 EStG): Ein Teil der Abfindung kann halb steuerfrei in die RV fließen.</td><td>Nicht modelliert. Eigene zusätzliche RV-Beiträge lassen sich als Sonderausgabe erfassen.</td></tr>
+        <tr><td><strong>Werbungskosten</strong> wie Anwalts- und Gerichtskosten mindern die Abfindung.</td><td>Über <em>Weiterbildung</em> und <em>Werbungskosten</em> erfassbar; sie senken das zvE.</td></tr>
+      </tbody></table></div>
+    <p class="small">Sind die Voraussetzungen erfüllt, schreibt § 34 Abs. 1 EStG die Fünftelregelung von Amts wegen vor; eine gesetzliche Günstigerprüfung gibt es nicht. Dieses Modell zeigt trotzdem beide Varianten, damit der Unterschied sichtbar wird. Ob die Zusammenballung vorliegt, entscheidet der Steuerbescheid.</p>
+  </details>`;
+
   html += `<h3>${jointAllowed ? "Haushaltsübersicht" : "Übersicht"} – ${jointAllowed ? "alle sechs" : "die drei möglichen"} Varianten</h3>
     <div class="tablewrap"><table>
       <thead><tr><th rowspan="2">Position</th><th colspan="3">Einzelveranlagung (Grundtabelle)</th>${jointAllowed ? "<th colspan=\"3\">Zusammenveranlagung (Splittingtabelle)</th>" : ""}</tr>
@@ -1847,7 +1877,7 @@ function renderAbfindung(input, individual, joint, params, jointAllowed = true) 
     return `${modeName(mode)}: ${gain >= 0 ? "Steuervorteil" : "Steuernachteil"} ${money2(Math.abs(gain))}`;
   }).join(" · ");
   html += `<div class="callout">Fünftelregelung im Vergleich zur regulären Besteuerung: ${cmp}.
-    Seit 2007 darf sie nur angewendet werden, wenn sie zu einer niedrigeren Steuer führt (Günstigerprüfung nach § 34 Abs. 1 Satz 5 EStG). Hier werden beide Varianten gezeigt, damit du den Unterschied siehst.</div>`;
+    Sind die Voraussetzungen erfüllt, schreibt § 34 Abs. 1 EStG die Fünftelregelung von Amts wegen vor; eine gesetzliche Günstigerprüfung gibt es nicht. Hier werden beide Varianten gezeigt, damit du den Unterschied siehst.</div>`;
 
   html += `<h3>Detailberichte</h3>`;
   variants.forEach(v => {
@@ -1900,7 +1930,7 @@ function renderNotes(year, state, params, kvZusatz, individual, joint, jointAllo
       <li><strong>zvE-Ermittlung (vereinfacht):</strong> Brutto − Arbeitnehmer-Pauschbetrag (${money(params.pauschale)}) − Sonderausgaben-Pauschbetrag (${money(params.sonderPausch)}) − Vorsorgepauschale (hier: Arbeitnehmeranteile RV plus GKV-KV und -PV bzw. bei PKV die gedeckelten PKV-Kosten) − die je Partner erfassten Ausgaben und Verluste + Mietgewinne. Zinsen bleiben außerhalb des zvE und der KV/PV-Beitragsgrundlage; nach dem Sparer-Pauschbetrag werden sie mit ${pct(params.capitalTaxRate)} Abgeltungsteuer zuzüglich SolZu und ggf. KiSt belastet. Der Spenden-Höchstbetrag wird dagegen aus dem Gesamtbetrag der Einkünfte vor Sonderausgaben berechnet: Brutto + Abfindung − Arbeitnehmer-Pauschbetrag oder tatsächliche Werbungskosten ± Miet- und Gewerbeergebnisse, ohne Lohnersatzleistungen, Zinsen, Vorsorgepauschale und KV-Vorauszahlungen. Eine Günstigerprüfung für Kapitalerträge, die 4-‰-Alternative nach § 10b, bAV, Steuerklassen und weitere Besonderheiten des Tarifs sind nicht berücksichtigt.</li>
       <li><strong>Steueroptimierung im Abfindungsjahr:</strong> Weiterbildung und weitere Werbungskosten werden unbegrenzt vom zvE abgezogen. KV-Vorauszahlungen werden auf das Dreifache der laufenden Jahresbeiträge begrenzt: bei Pflicht-GKV aus dem Bruttogehalt, bei freiwilliger GKV aus der eingegebenen Beitragsbasis und bei PKV aus dem steuerlich berücksichtigten Beitrag. Zusätzliche RV-Beiträge werden aus dem ${jointAllowed ? `§ 10-Höchstbetrag ${money(params.rvCapSingle)} (Einzel) bzw. ${money(params.rvCapJoint)} (Zusammen)` : `einfachen § 10-Höchstbetrag ${money(params.rvCapSingle)}`} abzüglich 2 × bereits gezahlter Arbeitnehmer-RV begrenzt. Spenden (${pct(params.donationRate)} des Gesamtbetrags der Einkünfte nach Werbungskosten, aber vor Sonderausgaben), gewerbliche Verluste (${money(params.businessLossCapSingle)}${jointAllowed ? ` einzeln bzw. ${money(params.businessLossCapJoint)} zusammen` : ""}) und alle neuen Ausgaben werden je Partner erfasst; Vermietungsverluste bleiben unbegrenzt. Eingaben über dem jeweiligen Höchstbetrag werden automatisch auf ihn begrenzt. Steuerfreie Lohnersatzleistungen nach § 32b Abs. 1 Satz 1 Nr. 1 EStG werden je Partner summiert (Arbeitslosengeld I (ALG1), Kurzarbeitergeld, Insolvenzgeld, Krankengeld, Mutterschaftsgeld, Verletztengeld, Elterngeld, Übergangsgeld, Qualifizierungsgeld und vergleichbare Leistungen; nicht Bürgergeld, Wohngeld, Kindergeld oder BAföG). Sie sind steuerfrei, werden aber über den Progressionsvorbehalt in den Steuersatz einbezogen; ein ungenutzter Arbeitnehmer-Pauschbetrag wird zuerst abgezogen.</li>
       <li><strong>Negative Einkünfte:</strong> Negative Gehälter erzeugen keine Sozialabgaben; Einkommensteuer wird dann nicht erhoben. Die Ausgaben und Verluste werden trotzdem vom Netto abgezogen, sodass das ${jointAllowed ? "Haushaltsnetto" : "Netto"} negativ werden kann. Die Diagramme zeigen negative Gehälter und negative Netto-Werte ohne Kappung.</li>
-      <li><strong>Abfindung:</strong> Als einmalige Bruttozahlung ohne Sozialabgaben behandelt. Das gilt für eine echte Abfindung beim Wegfall des Arbeitsplatzes; Lohnnachzahlungen, Urlaubsabgeltung oder verdeckte Lohnbestandteile wären beitragspflichtig und sind nicht modelliert. Regulär wird die Abfindung dem zvE hinzugerechnet; bei der Fünftelregelung gilt <code>ESt = 5 × ESt(zvE + A/5) − 4 × ESt(zvE)</code>. Die Fünftelregelung ist eine mögliche steuerliche Behandlung in der Einkommensteuererklärung, keine automatische Lohnsteuer-Einbehaltung; Voraussetzungen und gesetzliche Günstigerprüfung werden hier nicht geprüft. SolZu wird aus der so ermittelten ESt über die Tabelle zurückgerechnet (Freigrenze/Anstiegsklausel bleiben erhalten). Der Bericht „Abfindung“ zeigt ${jointAllowed ? "alle sechs" : "die drei möglichen"} Kombinationen aus Veranlagungsart und Behandlungsart.</li>
+      <li><strong>Abfindung:</strong> Als einmalige Bruttozahlung ohne Sozialabgaben behandelt. Das gilt für eine echte Abfindung beim Wegfall des Arbeitsplatzes; Lohnnachzahlungen, Urlaubsabgeltung, anteiliges Weihnachtsgeld, Tantiemen oder verdeckte Lohnbestandteile wären beitragspflichtig und sind nicht modelliert. Einen Abfindungsfreibetrag gibt es seit 2006 nicht. Regulär wird die Abfindung dem zvE hinzugerechnet; bei der Fünftelregelung gilt <code>ESt = 5 × ESt(zvE + A/5) − 4 × ESt(zvE)</code>; bei negativem verbleibendem zvE greift § 34 Abs. 1 Satz 3 EStG (verbleibendes zvE = 0). Die Fünftelregelung setzt Zusammenballung voraus und ist seit 2025 kein Bestandteil des Lohnsteuerabzugs mehr (§ 39b EStG): Das ausgewiesene Netto ist das Jahresnetto nach Steuerbescheid, nicht der Auszahlungsbetrag des Arbeitgebers. Eine geplante Auszahlung in zwei Jahren, die halb steuerfreie Arbeitgeberzahlung in die RV (§ 3 Nr. 28 EStG) und die Zusammenballung werden nicht automatisch geprüft; eine gesetzliche Günstigerprüfung gibt es nicht, § 34 Abs. 1 EStG ist von Amts wegen anzuwenden. SolZu wird aus der so ermittelten ESt über die Tabelle zurückgerechnet (Freigrenze/Anstiegsklausel bleiben erhalten). Der Bericht „Abfindung“ zeigt ${jointAllowed ? "alle sechs" : "die drei möglichen"} Kombinationen aus Veranlagungsart und Behandlungsart.</li>
       ${jointAllowed ? `<li><strong>Vergleich:</strong> Zusammenveranlagung bringt hier ${diff >= 0 ? "einen Vorteil von " + money(diff) : "einen Nachteil von " + money(-diff)} pro Jahr gegenüber Einzelveranlagung.</li>` : ""}
     </ul>
     <div class="callout warn"><strong>Hinweis:</strong> ${warning}</div>
@@ -3622,6 +3652,7 @@ function renderAbfWorkSteps(input, data, netWithA, netWithoutA) {
     <p>Bestes Netto ohne Abfindung: <strong>${val(netWithoutA)}</strong>.</p>
     <h4>3. Die ${jointAllowed ? "vier" : "zwei"} Fälle mit Abfindung beim aktuellen Gehalt</h4>
     <p>Ohne Fünftelregelung: <strong>ESt = ESt(zvE + A)</strong>. Mit Fünftelregelung nach § 34 EStG: <strong>ESt = 5 × ESt(zvE + A/5) − 4 × ESt(zvE)</strong>.${jointAllowed ? " Bei Zusammenveranlagung werden das gemeinsame zvE und die Summe beider Abfindungen verwendet." : " Es werden nur die Einzelveranlagung und die Abfindung von Partner #1 berücksichtigt."} Deshalb ist „zvE für ESt“ in der Fünftel-Variante nur um A/5 erhöht.</p>
+    <p class="small">Sonderfall § 34 Abs. 1 Satz 3 EStG: Ist das verbleibende zvE negativ – etwa weil im Abfindungsjahr kein Gehalt gezahlt wird –, wird es bei 0 angesetzt. Dann gilt <code>ESt = 5 × ESt(A_ext/5)</code>, weil ESt(0) = 0 ist; 2026 bleibt die Abfindung ohne weiteres Einkommen bis rund 63.000 € steuerfrei.</p>
     ${table(currentCases.map(c => row(c, c.label, c === bestCurrent)))}
     <p><span class="key-value">Bestes Netto mit Abfindung: ${val(netWithA)}</span> aus ${bestCurrent.label}. Die ESt-Rechnung dafür lautet bei Fünftelregelung 5 × ESt(${val(taxZve(bestCurrent))}) − 4 × ESt(${val(bestCurrent.base.totalZve)}) = ${val(bestCurrent.s.totalEst)}; ohne Fünftel direkt ESt(${val(taxZve(bestCurrent))}) = ${val(bestCurrent.s.totalEst)}.</p>
     <h4>4. Netto aus der Abfindung</h4>
