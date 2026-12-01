@@ -138,7 +138,8 @@ cap as bullet points.
 
 Results are shown as:
 
-- a household summary,
+- a household summary explicitly labelled as **without the one-off severance**;
+  the severance-inclusive net is in the **Abfindung** tab,
 - detailed tables for both assessment modes with columns **Partner #1**,
   **Partner #2** and **Beide (Haushalt)** — the last column is the sum of
   both partners; child benefit is shown there only. In single mode these tables
@@ -262,7 +263,7 @@ styles from the internet.
 | Weiterbildung / other Werbungskosten | Annual deductible expenses per parent; uncapped in this model. |
 | KV prepayments | Annual health/care-insurance prepayments per parent, capped at three times the current-year statutory contributions (or the modelled PKV deductible). |
 | Extra RV contributions | Annual pension contributions per parent beyond the employee contribution, capped at `30,826 EUR` individual / `61,652 EUR` joint in 2026, `32,308 EUR` / `64,616 EUR` in 2027 and `32,954 EUR` / `65,908 EUR` in the 2028 prognosis, reduced by twice the modelled employee RV. |
-| Tax-free wage replacement benefits | One grouped annual field per parent under `Steuerfreie Lohnersatzleistungen` (§ 32b EStG); added tax-free to net and applied through the Progressionsvorbehalt. |
+| Tax-free wage replacement benefits | One grouped annual field per parent under `Steuerfreie Lohnersatzleistungen` (§ 32b EStG), including ALG1 (Arbeitslosengeld I); added tax-free to net and applied through the Progressionsvorbehalt. ALG1 has no separate input field because it shares the § 32b treatment. |
 | Donations | Annual donations and membership fees per parent, capped jointly or individually at `20 %` of the Gesamtbetrag der Einkünfte before Sonderausgaben. |
 | Rental losses / rental profits | Separate uncapped annual fields per parent; losses reduce zvE and profits increase zvE. |
 | Business losses | Annual business losses per parent, capped at `10,000 EUR` for individual assessment or `20,000 EUR` for joint assessment. |
@@ -426,10 +427,10 @@ outflows and income for each partner separately; no per-partner amount is split
   It stays outside progressive zvE and outside the KV/PV base; no
   Günstigerprüfung is modelled.
 - Tax-free wage replacement benefits are one grouped annual field per parent
-  under **Steuerfreie Lohnersatzleistungen** (§ 32b EStG): Arbeitslosengeld I,
-  Kurzarbeitergeld, Insolvenzgeld, Krankengeld, Mutterschaftsgeld, Elterngeld
-  and comparable German benefits. They are added tax-free to net and raise the
-  tax rate on the remaining income through the Progressionsvorbehalt; unused
+  under **Steuerfreie Lohnersatzleistungen** (§ 32b EStG): Arbeitslosengeld I
+  (ALG1), Kurzarbeitergeld, Insolvenzgeld, Krankengeld, Mutterschaftsgeld,
+  Elterngeld and comparable German benefits. They are added tax-free to net and
+  raise the tax rate on the remaining income through the Progressionsvorbehalt; unused
   employee allowance reduces the progression amount. Benefits outside the
   grouped statutory list are excluded. Income fields carry a green
   `+ Einnahme` badge; expense/loss fields carry a red `− Ausgabe` badge, so the
@@ -822,7 +823,7 @@ and fifth-based ESt formulas, the SolZu inverse lookup, the income-expense
 decomposition and the zero-severance identity with the base scenarios all
 passed (maximum floating-point error `2.9e-11`).
 
-The current cache-busted browser check (`?v=164`) rendered eleven SVGs in joint
+The current cache-busted browser check (`?v=167`) rendered eleven SVGs in joint
 mode with no console messages and no `NaN`/`Infinity`; after disabling joint
 assessment it rendered nine SVGs, hid the 3D surface and left no visible
 `Partner #2`, `P2`, `Zusammenveranlagung`, `Splitting` or `Haushalt` text. A
@@ -835,7 +836,12 @@ divided by the `42 %` marginal rate. A wording pass clarified German labels,
 field hints, chart legends, step-by-step notes and the Nettoquote card: visible
 text now uses `Partner #1` / `Partner #2` instead of `P1` / `P2`, spells out
 `Einzelveranlagung` and `Zusammenveranlagung`, and avoids abbreviations such as
-`Tooltip`, `U-Form`, `Maximum =` and `Gehalts-Paar`. Both timeline Y labels are
+`Tooltip`, `U-Form`, `Maximum =` and `Gehalts-Paar`. ALG1 is now explicit in
+the grouped Lohnersatzleistungen label, hints, notes, result rows and PDF, with
+an `Arbeitslosengeld I` tooltip; it remains part of that grouped input rather
+than a separate field. The header summary is now explicitly labelled
+**ohne Abfindung** and points to the **Abfindung** tab for severance-inclusive
+values. Both timeline Y labels are
 vertical, the palette followed both themes without changing the saved theme, and
 the header PDF button sits immediately left of the light/dark toggle. The
 `bestes Netto mit Abfindung` amount is highlighted in the AbfWork callout and
@@ -901,11 +907,11 @@ and no image XObjects; details, button label, title and joint mode were restored
 afterwards. The saved scenario remained at year `2027`, gross `50,000` /
 `80,000`, Abfindung `360,000` and light theme.
 
-A final joint-mode pass at `?v=164` toggled the theme dark and back to light,
+A final joint-mode pass at `?v=167` toggled the theme dark and back to light,
 leaving the button label, theme key and saved-defaults theme aligned. The header
 PDF button downloaded
-`Abfindung-Steuerlast-Netto-2027-2026-11-26.pdf` with 29 pages, `581794` bytes,
-1,241 WinAnsi `€` bytes and no image XObjects; `window.print()` was stubbed and
+`Abfindung-Steuerlast-Netto-2026-2026-12-01.pdf` with 29 pages, `582548` bytes,
+1,240 WinAnsi `€` bytes and no image XObjects; `window.print()` was stubbed and
 called zero
 times. Details state, button label and document title were restored, the console
 stayed empty, no `NaN`/`Infinity` appeared, all eleven SVGs remained, and the
@@ -914,7 +920,7 @@ saved scenario stayed at year `2027`, gross `50,000` / `80,000`, Abfindung
 shade before the curves, emitted the corrected `x y m` / `x y l` path line and
 placed all three blue highlight bands inside their text lines.
 
-A reporting-clarity pass at `?v=164` added explicit German explanations for the
+A reporting-clarity pass at `?v=167` added explicit German explanations for the
 zvE-based display allocation under joint assessment, the already-applied child
 allowance versus the remaining Kindergeld recipients, the 5.5 % high-income
 SolZu table rate, the scope of the Fünftelregelung, the social-contribution

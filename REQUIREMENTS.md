@@ -219,14 +219,16 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   equally into the new per-partner keys on load only when no per-partner value
   was saved.
 - German acronyms in static and generated UI text (for example `PKV`, `GKV`,
-  `KV`, `PV`, `RV`, `EStG`, `zvE`, `bAV`, `BBG`, `JAEG`) are annotated with
+  `KV`, `PV`, `RV`, `EStG`, `zvE`, `bAV`, `BBG`, `JAEG`, `ALG1`) are annotated with
   `<abbr>` elements. Hovering or focusing them shows a visible tooltip with the
   German meaning; native `title` text is used as a fallback. SVG text, scripts,
   styles and existing `<abbr>` elements are skipped, and the annotation is
   reapplied to generated content after each calculation.
 - Tax-free wage replacement benefits are grouped in one field per partner and
-  labelled `Steuerfreie Lohnersatzleistungen`. The group covers § 32b Abs. 1
-  Satz 1 Nr. 1 EStG benefits such as Arbeitslosengeld I, Teilarbeitslosengeld,
+  labelled `Steuerfreie Lohnersatzleistungen (z. B. ALG1)`. ALG1
+  (Arbeitslosengeld I) is not a separate input; it is entered as part of that
+  grouped annual amount. The group covers § 32b Abs. 1
+  Satz 1 Nr. 1 EStG benefits such as Arbeitslosengeld I (ALG1), Teilarbeitslosengeld,
   Kurzarbeitergeld, Insolvenzgeld, Übergangsgeld, Qualifizierungsgeld,
   Krankengeld/Kinderkrankengeld, Mutterschaftsgeld, Verletztengeld, Elterngeld
   variants, steuerfreie Altersteilzeit-Aufstockung and IfSG-Verdienstausfall.
@@ -254,8 +256,10 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   `Gehalts-Paar`.
 - No use of “Mann” or “Frau”.
 - Results include a household summary, per-partner tables, a comparison table
-  and a dedicated **Abfindung** tab. In single mode the per-partner tables omit
-  the redundant total column and show only `Partner #1`.
+  and a dedicated **Abfindung** tab. The summary is explicitly labelled
+  **ohne Abfindung** because it contains only the running annual net; the
+  severance-inclusive net is in the **Abfindung** tab. In single mode the
+  per-partner tables omit the redundant total column and show only `Partner #1`.
 - A small, muted `by gortego` credit appears below the main content.
 - The page favicon is an inline SVG data URI showing a white `€` on an
   accent-coloured rounded square; no external icon file or request is used.
