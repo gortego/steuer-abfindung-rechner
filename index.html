@@ -86,8 +86,6 @@
   }
   label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 5px; }
   .hint { font-weight: 400; color: var(--muted); font-size: .82rem; display: block; margin-top: 3px; }
-  .optimum-hint { display: block; margin-top: 4px; font-size: .82rem; line-height: 1.25;
-                  font-weight: 400; font-variant-numeric: tabular-nums; color: var(--muted); }
   abbr.acronym { position: relative; cursor: help; text-decoration: underline dotted;
                  text-decoration-thickness: 1px; text-underline-offset: 2px; }
   abbr.acronym::after { content: attr(data-tip); position: absolute; left: 50%;
@@ -275,14 +273,12 @@
           <input id="gross1" type="number" inputmode="decimal">
           <input id="gross1Slider" type="range" data-target="gross1" aria-label="Bruttojahresgehalt Partner #1 als Schieberegler">
           <span class="hint">Bruttoarbeitslohn pro Jahr in € · Regler zum schnellen Ausprobieren</span>
-          <span class="optimum-hint" id="gross1OptimumHint" data-optimum="p1"></span>
         </div>
         <div data-partner="2">
           <label for="gross2">Bruttojahresgehalt – Partner #2</label>
           <input id="gross2" type="number" inputmode="decimal">
           <input id="gross2Slider" type="range" data-target="gross2" aria-label="Bruttojahresgehalt Partner #2 als Schieberegler">
           <span class="hint">Bruttoarbeitslohn pro Jahr in € · Regler zum schnellen Ausprobieren</span>
-          <span class="optimum-hint" id="gross2OptimumHint" data-optimum="p2"></span>
         </div>
       </div>
       <div class="input-row one">
@@ -672,12 +668,10 @@
         <div>
           <label for="chartGross1Slider">Brutto Partner #1 <output id="chartGross1Value"></output></label>
           <input id="chartGross1Slider" type="range" data-target="gross1" aria-label="Brutto Partner #1 im Diagramm Absolutes Netto">
-          <span class="optimum-hint" data-optimum="p1"></span>
         </div>
         <div data-partner="2">
           <label for="chartGross2Slider">Brutto Partner #2 <output id="chartGross2Value"></output></label>
           <input id="chartGross2Slider" type="range" data-target="gross2" aria-label="Brutto Partner #2 im Diagramm Absolutes Netto">
-          <span class="optimum-hint" data-optimum="p2"></span>
         </div>
         <div>
           <label for="chartAbf1Slider">Abfindung Partner #1 <output id="chartAbf1Value"></output></label>
