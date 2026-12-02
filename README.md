@@ -48,11 +48,11 @@ interpreting the results.
 ## Usage
 
 1. Open `index.html` in any modern browser.
-2. Select the tax year — `2026` (final), `2027` (draft government proposal) or
-   `2028` (prognosis, not official values) — then enter both gross annual
-   salaries (or drag the sliders underneath them), the number of children and
-   the federal state. Historical tables from 2021–2025 are not selectable; they
-   appear only in the timeline chart. Number
+2. Select the tax year — `2025` and `2026` (final values), `2027` (draft
+   government proposal) or `2028` (prognosis, not official values) — then enter
+   both gross annual salaries (or drag the sliders underneath them), the number
+   of children and the federal state. Historical tables from 2021–2024 are not
+   selectable; they appear only in the timeline chart. Number
    fields accept negative annual income down to `-1,000,000 EUR`; the sliders
    remain at `0`–`150,000 EUR`. Untick **Zusammenveranlagung ist möglich** when
    joint assessment is not available; this hides all Partner #2 inputs and
@@ -193,7 +193,7 @@ Results are shown as:
   7. household net income as the gross salary of Partner #1 varies,
   8. approximate marginal tax rates for the Grund- and Splittingtabelle, with
      dashed lines at the start after the Grundfreibetrag, the zone changes
-     (~24 %, 42 %) and the top rate (45 % for 2026, 47 % for the 2027 draft and 2028 prognosis),
+     (~24 %, 42 %) and the top rate (45 % for 2025 and 2026, 47 % for the 2027 draft and 2028 prognosis),
      non-overlapping `G`/`S` rate labels on the Y axis, short zvE labels in
      three staggered rows below the X axis, and `Aktuell ...` markers with dark
      dashed guides for both tariffs,
@@ -242,7 +242,7 @@ styles from the internet.
 
 | Input | Notes |
 | --- | --- |
-| Tax year | `2026` (final values), `2027` (draft government proposal) or `2028` (non-official prognosis). Historical years 2021–2025 are not selectable. |
+| Tax year | `2025` and `2026` (final values), `2027` (draft government proposal) or `2028` (non-official prognosis). Historical years 2021–2024 are not selectable; they remain in the timeline only. |
 | Gross annual salary | One number field with `1,000` spinner steps plus a linked slider (`0`–`150,000` EUR, step `1,000`) per parent. Number fields accept negative annual income down to `-1,000,000 EUR` and large positive values; only the slider clamps to its fixed range. Moving a slider updates the field and recalculates immediately. |
 | Joint assessment | Checkbox `Zusammenveranlagung ist möglich`, on by default. Unticking hides Partner #2 and all joint-mode outputs, removes visible joint-mode wording, leaves only the Partner #1 results column, and preserves hidden values for when it is ticked again. |
 | Insurance type | One radio choice per parent: `gkv`, `gkv_freiwillig` or `pkv`. |
@@ -256,13 +256,13 @@ styles from the internet.
 | Church tax | Per-parent checkbox. |
 | Abfindung | One-off gross severance per parent with `1,000` spinner steps; default `100,000` EUR for Partner #1 and `0` for Partner #2. Drives the **Abfindung** report. |
 | Minijob mode | `Kein Minijob` (default), `Pauschal versteuert` or `Individuell versteuert` per parent. Selecting a mode reveals the annual gross field; the pension-exemption checkbox appears only for the pauschal option. |
-| Minijob gross | Annual Minijob gross per parent, capped at `7,236 EUR` for 2026, `7,596 EUR` in the 2027 draft and `7,752 EUR` in the 2028 prognosis. Included in net income and in the Nettoquote denominator. |
+| Minijob gross | Annual Minijob gross per parent, capped at `6,672 EUR` for 2025, `7,236 EUR` for 2026, `7,596 EUR` in the 2027 draft and `7,752 EUR` in the 2028 prognosis. Included in net income and in the Nettoquote denominator. |
 | Minijob RV exemption | Per-parent checkbox. For a pauschal Minijob it removes the employee pension contribution; the employer lump sum remains. |
 | KV-Zusatzbeitrag | GKV supplementary rate; default 2.9%. |
 | Children under 25 | Only then do additional children reduce the GKV care-insurance contribution. |
 | Weiterbildung / other Werbungskosten | Annual deductible expenses per parent; uncapped in this model. |
 | KV prepayments | Annual health/care-insurance prepayments per parent, capped at three times the current-year statutory contributions (or the modelled PKV deductible). |
-| Extra RV contributions | Annual pension contributions per parent beyond the employee contribution, capped at `30,826 EUR` individual / `61,652 EUR` joint in 2026, `32,308 EUR` / `64,616 EUR` in 2027 and `32,954 EUR` / `65,908 EUR` in the 2028 prognosis, reduced by twice the modelled employee RV. |
+| Extra RV contributions | Annual pension contributions per parent beyond the employee contribution, capped at `29,344 EUR` individual / `58,688 EUR` joint in 2025, `30,826 EUR` / `61,652 EUR` in 2026, `32,308 EUR` / `64,616 EUR` in 2027 and `32,954 EUR` / `65,908 EUR` in the 2028 prognosis, reduced by twice the modelled employee RV. |
 | Tax-free wage replacement benefits | One grouped annual field per parent under `Steuerfreie Lohnersatzleistungen` (§ 32b EStG), including ALG1 (Arbeitslosengeld I); added tax-free to net and applied through the Progressionsvorbehalt. ALG1 has no separate input field because it shares the § 32b treatment. |
 | Donations | Annual donations and membership fees per parent, capped jointly or individually at `20 %` of the Gesamtbetrag der Einkünfte before Sonderausgaben. |
 | Rental losses / rental profits | Separate uncapped annual fields per parent; losses reduce zvE and profits increase zvE. |
@@ -303,20 +303,21 @@ private insurance is not modelled.
 ### Minijobs
 
 Each partner can have one Minijob in addition to ordinary employment. The annual
-Minijob gross is capped at `7,236 EUR` in 2026, `7,596 EUR` in the 2027 draft and
-`7,752 EUR` in the 2028 prognosis (`603`/`633`/`646 EUR` per month); the number
-field uses `1 EUR` steps and input clamping applies the same cap on calculation
-and save.
+Minijob gross is capped at `6,672 EUR` in 2025, `7,236 EUR` in 2026,
+`7,596 EUR` in the 2027 draft and `7,752 EUR` in the 2028 prognosis
+(`556`/`603`/`633`/`646 EUR` per month); the number field uses `1 EUR` steps and
+input clamping applies the same cap on calculation and save.
 
 - **Pauschal versteuert:** the gross stays outside progressive `zvE` and outside
   the regular social-contribution bases. Employee pension insurance is
   `3.6 %` unless the per-partner exemption is checked. Employer pension
   insurance is `15 %` on at least `2,100 EUR/year` (`175 EUR/month`), which is
   shown as information only. For GKV partners, employer health insurance is
-  `13 %` in 2026 / `17.5 %` in the 2027 draft and 2028 prognosis and employer
-  care insurance is `0 %` in all selected years. For PKV partners, no employer
-  KV/PV contribution is shown. The employer-paid Pauschsteuer is `2 %` in 2026 /
-  `5 %` in the 2027 draft and 2028 prognosis and is also information only.
+  `13 %` in 2025 and 2026 / `17.5 %` in the 2027 draft and 2028 prognosis and
+  employer care insurance is `0 %` in all selected years. For PKV partners, no
+  employer KV/PV contribution is shown. The employer-paid Pauschsteuer is
+  `2 %` in 2025 and 2026 / `5 %` in the 2027 draft and 2028 prognosis and is
+  also information only.
   Neither employer contributions nor Pauschsteuer reduce employee net pay.
 - **Individuell versteuert:** the gross is added to taxable gross and to the RV,
   AV, KV and PV bases, so regular employee contributions apply. There is no
@@ -356,21 +357,21 @@ tax rules remain outside this simplified estimate.
 
 Income tax is **not** calculated from a formula. The fourteen supplied PDF tables
 for 2021–2027 and the two generated 2028 projection tables are embedded in
-`index.html` as JSON. Only 2026, 2027 and 2028 are selectable calculation years;
-the older tables support the timeline and verification. Each row contains:
+`index.html` as JSON. The years 2025–2028 are selectable calculation years; the
+2021–2024 tables support the timeline and verification. Each row contains:
 
 ```text
 zvE | ESt | SolZu | KiSt 8% | KiSt 9%
 ```
 
 The app uses linear interpolation between the 1,000 EUR steps. The
-Grundfreibetrag (12,348 EUR in 2026, doubled for the Splittingtabelle) sits
-between two rows and is inserted as an exact zero knot, so no tax is reported
-below the statutory threshold; without that knot the 12,000 EUR and 13,000 EUR
-rows would already imply positive tax at 12,348 EUR. With an Abfindung and no
-other income this makes the § 34 Abs. 1 Satz 3 zero-tax threshold exact
-(63,006 EUR in 2026). Above the last step the slope of the final segment is
-continued. The user-selected 1,000 EUR accuracy requirement is therefore met
+Grundfreibetrag (`12,096 EUR` in 2025, `12,348 EUR` in 2026, doubled for the
+Splittingtabelle) sits between two rows and is inserted as an exact zero knot,
+so no tax is reported below the statutory threshold; without that knot the
+12,000 EUR and 13,000 EUR rows would already imply positive tax at the
+threshold. With an Abfindung and no other income this makes the § 34 Abs. 1
+Satz 3 zero-tax threshold exact (for example `63,006 EUR` in 2026). Above the
+last step the slope of the final segment is continued. The user-selected 1,000 EUR accuracy requirement is therefore met
 while avoiding visible jumps between table rows.
 
 - Individual assessment: each parent's `zvE` is looked up in the Grundtabelle.
@@ -654,7 +655,7 @@ markers still use the best of all four variants at each salary.
 The marginal-rate chart uses dashed lines to mark where each tariff changes
 zone: the start after the Grundfreibetrag, the change into the second
 progression zone (~`24 %`), the entry into the `42 %` zone and the start of the
-top rate (`45 %` for 2026, `47 %` for the 2027 draft and 2028 prognosis). The X
+top rate (`45 %` for 2025 and 2026, `47 %` for the 2027 draft and 2028 prognosis). The X
 axis reaches `600,000 EUR` zvE so the top-rate threshold is visible for both the
 Grundtarif and the Splittingtarif. The matching rate is written on the Y axis as
 `G ...` (Grundtarif) or `S ...` (Splittingtarif), with overlapping labels shifted
@@ -744,6 +745,20 @@ A callout compares the regular and fifth-based tax for each assessment mode.
 
 ## Parameters and sources
 
+### 2025 (final)
+
+- RV/AV ceiling: 96,600 EUR/year
+- KV/PV ceiling: 66,150 EUR/year
+- Jahresarbeitsentgeltgrenze: 73,800 EUR/year
+- Employee allowance: 1,230 EUR
+- Child allowance: 9,600 EUR per child
+- Child benefit: 255 EUR/month per child
+- Grundfreibetrag: 12,096 EUR
+- Minijob ceiling: 556 EUR/month / 6,672 EUR/year
+- Minijob employee/employer pension: 3.6 % / 15 %, with a 175 EUR/month minimum
+  employer-pension basis
+- Minijob employer KV/PV: 13 % / 0 %; employer Pauschsteuer: 2 %
+
 ### 2026 (final)
 
 - RV/AV ceiling: 101,400 EUR/year
@@ -799,7 +814,7 @@ Sources:
 - Supplied 1,000 EUR overview tables in `tabelle/` for 2021–2027
   (`grundtabelle-*-ueberblick-klein.pdf`,
   `splittingtabelle-*-ueberblick-klein.pdf`, finanz-tools.de). These tables are
-  embedded for the timeline and verification; only 2026–2028 are calculation
+  embedded for the timeline and verification; only 2025–2028 are calculation
   years.
 - 2028 tables: generated from the 2027 draft tables by configured fixed zvE
   shifts (`250 EUR` individual, `500 EUR` joint) in `tools/generate_tables.py`.
@@ -864,14 +879,16 @@ and fifth-based ESt formulas, the SolZu inverse lookup, the income-expense
 decomposition and the zero-severance identity with the base scenarios all
 passed (maximum floating-point error `2.9e-11`).
 
-The current cache-busted browser check (`?v=167`) rendered eleven SVGs in joint
-mode with no console messages and no `NaN`/`Infinity`; after disabling joint
-assessment it rendered nine SVGs, hid the 3D surface and left no visible
-`Partner #2`, `P2`, `Zusammenveranlagung`, `Splitting` or `Haushalt` text. A
-freshly prepared single-mode PDF also contained none of those terms.
-It confirmed that the year selector contains only `2026 (endgültige Werte)`,
-`2027 (Regierungsentwurf)` and `2028 (Prognose)`, and that each timeline plot
-has eight curves with the 2028 curve dashed and labelled as a prognosis. The
+The current cache-busted browser check (`?v=181`) rendered eleven SVGs in joint
+mode with no console messages and no `NaN`/`Infinity`, and exported a 2025 PDF.
+An earlier check after disabling joint assessment rendered nine SVGs, hid the 3D
+surface and left no visible `Partner #2`, `P2`, `Zusammenveranlagung`,
+`Splitting` or `Haushalt` text; a freshly prepared single-mode PDF also
+contained none of those terms. It confirmed that the year selector contains
+`2025 (endgültige Werte)`,
+`2026 (endgültige Werte)`, `2027 (Regierungsentwurf)` and `2028 (Prognose)`,
+and that each timeline plot has eight curves with the 2028 curve dashed and
+labelled as a prognosis. The
 German timeline note explains the `250 EUR` shift as `106 EUR` ESt difference
 divided by the `42 %` marginal rate. A wording pass clarified German labels,
 field hints, chart legends, step-by-step notes and the Nettoquote card: visible

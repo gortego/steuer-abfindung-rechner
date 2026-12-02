@@ -27,7 +27,7 @@ Provide a dependency-free HTML calculator that compares, for two partners:
 - `config.ini` is the build-time source of truth for:
   - defaults,
   - input limits,
-  - tax/social parameters for 2026, 2027 and 2028,
+  - tax/social parameters for 2025, 2026, 2027 and 2028,
   - the fixed zvE shifts used to project the 2028 tax tables,
   - federal states,
   - light and dark colour palettes,
@@ -157,18 +157,20 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   field; the pension-exemption checkbox appears only for `pauschal`. `none`
   hides the detail block while preserving the stored values.
 - Minijob gross uses `limits.minijob` (`0`–`10000`, step `1`) and is additionally
-  clamped to the selected year's `minijob_annual`: `7236` for 2026 and `7596`
-  for the 2027 draft. Invalid or over-cap values are clamped before calculation
-  and save. The mode, gross amount and exemption flag are persisted per partner.
+  clamped to the selected year's `minijob_annual`: `6672` for 2025, `7236` for
+  2026, `7596` for the 2027 draft and `7752` for the 2028 prognosis. Invalid or
+  over-cap values are clamped before calculation and save. The mode, gross
+  amount and exemption flag are persisted per partner.
 - A pauschal Minijob stays outside progressive `zvE` and outside the regular
   social-contribution bases. The employee pension contribution is
   `minijob_rv_employee` (`3.6 %`) and is omitted when the exemption is checked.
   The employer pension contribution is `minijob_rv_employer` (`15 %`) on at
   least `minijob_rv_min_month × 12`; employer KV/PV for GKV partners uses
-  `minijob_kv_employer` (`13 %` / `17.5 %` draft) and `minijob_pv_employer`
-  (`0 %`), with no employer KV/PV for PKV. The employer-paid Pauschsteuer uses
-  `minijob_pauschsteuer` (`2 %` / `5 %` draft). Employer contributions and
-  Pauschsteuer are informational only and never reduce employee net.
+  `minijob_kv_employer` (`13 %` in 2025/2026, `17.5 %` in 2027/2028) and
+  `minijob_pv_employer` (`0 %`), with no employer KV/PV for PKV. The
+  employer-paid Pauschsteuer uses `minijob_pauschsteuer` (`2 %` in 2025/2026,
+  `5 %` in 2027/2028). Employer contributions and Pauschsteuer are
+  informational only and never reduce employee net.
 - An individual Minijob is added to taxable gross and to the RV/AV/KV/PV bases;
   it uses ordinary employee contributions and the donation cap, with no
   Pauschsteuer. The exemption flag does not alter the regular pension base.
@@ -195,8 +197,9 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   are capped at `3 ×` the current-year KV/PV contributions per § 10 EStG: from
   gross salary for `gkv`, from the entered voluntary contribution base for
   `gkv_freiwillig`, and from the GKV-equivalent deductible for `pkv`. Extra
-  pension contributions are capped at `30826` individual / `61652` joint in
-  2026 and `32308` / `64616` in 2027, reduced by twice the modelled employee RV.
+  pension contributions are capped at `29344` individual / `58688` joint in
+  2025, `30826` / `61652` in 2026, `32308` / `64616` in 2027 and `32954` /
+  `65908` in the 2028 prognosis, reduced by twice the modelled employee RV.
   Business losses are capped at `10000` individual / `20000` joint. Rental
   losses and rental profits are uncapped.
 - Donations are capped at `20 %` of the **Gesamtbetrag der Einkünfte** before
@@ -447,8 +450,9 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   break-even, the worst case and the gap, and the current comparison. It uses
   German UI text.
 - The marginal-rate chart marks the start after the Grundfreibetrag, the tariff
-  zone changes at about `24 %` and `42 %`, and the top rate (`45 %` for 2026,
-  `47 %` for the 2027 draft) with dashed lines. Its X axis reaches `600000` zvE
+  zone changes at about `24 %` and `42 %`, and the top rate (`45 %` for 2025
+  and 2026, `47 %` for the 2027 draft and 2028 prognosis) with dashed lines.
+  Its X axis reaches `600000` zvE
   so both tariffs' top-rate thresholds are visible. Y-axis rate labels use
   `G`/`S` prefixes and are shifted so Grund- and Splittingtarif do not overlap.
   Short zvE amounts are placed below the X axis in three staggered, rotated rows
@@ -507,7 +511,8 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   Kindergeld only for the children who actually receive it. The German notes
   explain that `0 Kinder x Kindergeld` means the child allowance won the
   Günstigerprüfung, not that the family has no children.
-- 2027 values are a draft and are clearly marked as such.
+- 2025 and 2026 use final values. 2027 values are a draft and 2028 is a
+  prognosis; both are clearly marked as such.
 - A pauschal Minijob adds gross to `effectiveGross` but not to `taxGross`, the
   regular RV/AV/KV/PV bases or progressive `zvE`. It deducts only the separate
   employee RV from net, unless the exemption is set. Employer RV, employer
@@ -591,9 +596,13 @@ Provide a dependency-free HTML calculator that compares, for two partners:
 
 ### Tax years and 2028 projection
 
-- The year selector contains exactly `2026 (endgültige Werte)`,
-  `2027 (Regierungsentwurf)` and `2028 (Prognose)`. Tables for 2021–2025 are
-  embedded only for the timeline and verification; they are not selectable.
+- The year selector contains exactly `2025 (endgültige Werte)`,
+  `2026 (endgültige Werte)`, `2027 (Regierungsentwurf)` and `2028 (Prognose)`.
+  Tables for 2021–2024 are embedded only for the timeline and verification;
+  they are not selectable.
+- 2025 uses the final statutory values, including Grundfreibetrag `12096`,
+  Kinderfreibetrag `9600`, Kindergeld `255`/month, BBG RV/AV `96600`,
+  BBG KV/PV `66150` and Minijob `556`/month (`6672`/year).
 - 2028 is always labelled as a non-official prognosis. Its tax tables are
   generated from 2027 by shifting the Grundtabelle `250 EUR` and the
   Splittingtabelle `500 EUR` to the right in zvE. The other parameters are
@@ -616,7 +625,7 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   the active palette, redraw on theme changes, contain no joint-assessment
   wording and stay visible in single mode.
 - The German note states the fixed-shift assumption and the `106 EUR / 42 %`
-  derivation, and says that earlier years are not in the year selector.
+  derivation, and says that 2021–2024 are not in the year selector.
 
 ## 11. Verification
 
@@ -632,7 +641,7 @@ Expected: fourteen PDF tables plus the two generated 2028 projections, 1040
 rows each; PDF-vs-HTML max diff `0.00e+00`. Browser checks use a cache-busted
 URL, must show no console errors or warnings and no `NaN`/`Infinity`, and must
 render eleven SVGs with joint assessment enabled and nine in single mode. They
-check the three-option year selector, two timeline plots with eight curves each,
+check the four-option year selector, two timeline plots with eight curves each,
 vertical timeline Y labels, the dashed `2028 Prognose` curve and the header PDF
 button immediately left of the theme toggle.
 After clearing local storage they confirm that the joint-assessment checkbox is

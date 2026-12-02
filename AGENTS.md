@@ -100,7 +100,7 @@ After changing JS/CSS, open a cache-busted URL in the browser, for example
 - Black dashed guides follow the current gross values.
 - Partner #2 gross slider changes the current point and recalculates curves.
 - Marginal-rate chart marks the start after the Grundfreibetrag, zone changes
-  (~`24 %`, `42 %`) and `PARAMS[year].top_rate` (`45 %` in 2026) with dashed
+  (~`24 %`, `42 %`) and `PARAMS[year].top_rate` (`45 %` in 2025/2026, `47 %` in the 2027 draft/2028 prognosis) with dashed
   lines; X axis reaches `600000` zvE. Y-axis rates use `G`/`S` prefixes and are
   collision-shifted; short X-axis zvE amounts use three staggered rotated rows.
   Dark dashed guides are labelled `Aktuell` for both tariffs.
