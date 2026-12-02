@@ -1205,10 +1205,12 @@ function totalTaxOf(s) {
          (s.totalCapitalKist || 0);
 }
 
-/* Tarif mit Progressionsvorbehalt (§ 32b EStG): der Steuersatz wird aus dem
-   um die steuerfreien Lohnersatzleistungen erhöhten zvE genommen, aber nur auf
-   das eigentliche zvE angewendet. Ohne Progressionsleistungen bleibt das
-   Ergebnis identisch mit dem reinen Tabellenwert. */
+/* Tarif mit Progressionsvorbehalt (§ 32b EStG): steuerfreie Lohnersatz-
+   leistungen wie ALG1 erhöhen nicht das zvE selbst, sondern nur den
+   Steuersatz. Dafür wird der Tarif auf das um die Leistungen erhöhte zvE
+   angewendet und das Ergebnis anteilig auf das eigentliche zvE zurückgeführt.
+   Ohne Progressionsleistungen bleibt das Ergebnis identisch mit dem
+   reinen Tabellenwert. */
 function taxAt(year, tariff, zve, progression) {
   const base = lookup(year, tariff, zve);
   const p = nonNeg(progression);
