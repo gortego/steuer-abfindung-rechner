@@ -655,7 +655,7 @@
     <h2>Diagramme</h2>
     <div class="chart" id="netBruttoChart">
       <h3><span data-joint-only>Bestes Netto/Jahr bei gegebenen Gehältern beider Partner</span><span data-single-only="inline">Bestes Netto/Jahr beim Gehalt von Partner #1</span></h3>
-      <p data-joint-only>Für jede Kombination aus zwei Gehältern werden alle verfügbaren Fälle geprüft: Einzel- und – falls möglich – Zusammenveranlagung jeweils <em>mit</em> und <em>ohne</em> Fünftelregelung. Farbe und Skala zeigen das <em>beste</em> Netto/Jahr inklusive Kindergeld und Abfindung in EUR. Die Nettoquote ist dieses Netto geteilt durch die Summe aus beiden Bruttogehältern, beiden Minijob-Bruttos und beiden Abfindungen; die gesonderte „Quote vs. ohne Gehalt“ sinkt im unteren Gehaltsbereich unter 100 % und steigt nach dem Break-even wieder darüber. Schraffierte Zellen gehören zur Einzelveranlagung, glatte Zellen zur Zusammenveranlagung; eine feine hellrote gestrichelte Linie markiert die Grenze zwischen den beiden Bereichen. Ein höherer Wert auf der Skala bedeutet mehr Netto. Das höchste Netto je Brutto-plus-Abfindung und die zugehörige Nettoquote stehen unter jedem Gehaltsregler. Die Gehaltsregler bleiben bei 0–150.000 €; größere Gehälter können im Zahlenfeld eingegeben werden. Beide Diagrammachsen zoomen dann automatisch in groben Schritten bis maximal 10 Mio. € und verkleinern sich beim Absenken der Gehälter wieder. Am aktuellen Punkt stehen Haushaltsnetto, Nettoquote und der Vergleich mit Gehalt 0; beim Überfahren einer Zelle mit der Maus erscheinen alle vier Netto-Werte und der Vorteil. Die violette gestrichelte Linie markiert den Break-even (Netto mit Gehalt so hoch wie ohne Gehalt), die rote gepunktete Linie den Worst case (niedrigstes der besten Netto-Werte) für jedes Gehalt von Partner #2.</p>
+      <p data-joint-only>Für jede Kombination aus zwei Gehältern werden alle verfügbaren Fälle geprüft: Einzel- und – falls möglich – Zusammenveranlagung jeweils <em>mit</em> und <em>ohne</em> Fünftelregelung. Farbe und Skala zeigen das <em>beste</em> Netto/Jahr inklusive Kindergeld und Abfindung in EUR. Die Nettoquote ist dieses Netto geteilt durch die Summe aus beiden Bruttogehältern, beiden Minijob-Bruttos und beiden Abfindungen; die gesonderte „Quote vs. ohne Gehalt“ sinkt im unteren Gehaltsbereich unter 100 % und steigt nach dem Break-even wieder darüber. Schraffierte Zellen gehören zur Einzelveranlagung, glatte Zellen zur Zusammenveranlagung; eine feine hellrote gestrichelte Linie markiert die Grenze zwischen den beiden Bereichen. Ein höherer Wert auf der Skala bedeutet mehr Netto. Die Gehaltsregler bleiben bei 0–150.000 €; größere Gehälter können im Zahlenfeld eingegeben werden. Beide Diagrammachsen zoomen dann automatisch in groben Schritten bis maximal 10 Mio. € und verkleinern sich beim Absenken der Gehälter wieder. Am aktuellen Punkt stehen Haushaltsnetto, Nettoquote und der Vergleich mit Gehalt 0; beim Überfahren einer Zelle mit der Maus erscheinen alle vier Netto-Werte und der Vorteil. Die violette gestrichelte Linie markiert den Break-even (Netto mit Gehalt so hoch wie ohne Gehalt), die rote gepunktete Linie den Worst case (niedrigstes der besten Netto-Werte) für jedes Gehalt von Partner #2.</p>
       <p data-single-only="block">Für jedes Gehalt von Partner #1 werden die beiden Fälle der Einzelveranlagung <em>mit</em> und <em>ohne</em> Fünftelregelung geprüft. Farbe und Skala zeigen das <em>beste</em> Netto/Jahr inklusive Kindergeld und Abfindung in EUR. Die Heatmap zeigt eine einzelne Zeile ohne Tiefenachse; die Nettoquote (bestes Netto einschließlich Kindergeld geteilt durch Gehalt, Minijob-Brutto und Abfindung von Partner #1) und die gesonderte „Quote vs. ohne Gehalt“ (Vergleich mit Gehalt 0) bleiben erhalten. Der Gehaltsregler bleibt bei 0–150.000 €; größere Gehälter können im Zahlenfeld eingegeben werden.</p>
       <div id="heatReadout" class="heat-readout"></div>
       <p id="heatModeNote" class="small"></p>
@@ -687,17 +687,15 @@
       <div id="netBruttoSvg"></div>
       <div id="surfaceSection">
       <h4>3D-Fläche: Bestes Netto/Jahr für jede Gehaltskombination</h4>
-      <p>Dieselbe Information wie in der Heatmap, diesmal als Fläche: Höhe und Farbe zeigen das beste Netto/Jahr; die Nettoquote und der Vergleich „vs. ohne Gehalt“ erscheinen beim Überfahren der Fläche mit der Maus. Die violette Linie mit der Aufschrift „Partner #2 …“ zeigt das beste Netto über alle Gehälter von Partner #1 beim eingestellten Gehalt von Partner #2. Ebenfalls violett, aber mit „Break-even“ beschriftet, ist die Linie, an der das Netto mit Gehalt wieder so hoch ist wie ohne Gehalt; die rot gepunktete Linie „Worst case“ folgt dem niedrigsten der besten Netto-Werte. Beide Linien laufen über alle Gehälter von Partner #2. Die Optimalwerte je Brutto-plus-Abfindung stehen unter jedem Gehaltsregler. Das grüne Symbol markiert die günstigste Gehaltskombination im aktuellen Raster; das weiße Symbol zeigt die aktuellen Eingaben. Mit den vier Reglern direkt unter dieser Überschrift lassen sich beide Gehälter und beide Abfindungen für die Fläche einstellen; sie sind mit den Eingabefeldern und den übrigen Diagramm-Reglern gekoppelt.</p>
+      <p>Dieselbe Information wie in der Heatmap, diesmal als Fläche: Höhe und Farbe zeigen das beste Netto/Jahr; die Nettoquote und der Vergleich „vs. ohne Gehalt“ erscheinen beim Überfahren der Fläche mit der Maus. Die violette Linie mit der Aufschrift „Partner #2 …“ zeigt das beste Netto über alle Gehälter von Partner #1 beim eingestellten Gehalt von Partner #2. Ebenfalls violett, aber mit „Break-even“ beschriftet, ist die Linie, an der das Netto mit Gehalt wieder so hoch ist wie ohne Gehalt; die rot gepunktete Linie „Worst case“ folgt dem niedrigsten der besten Netto-Werte. Beide Linien laufen über alle Gehälter von Partner #2. Das grüne Symbol markiert die günstigste Gehaltskombination im aktuellen Raster; das weiße Symbol zeigt die aktuellen Eingaben. Mit den vier Reglern direkt unter dieser Überschrift lassen sich beide Gehälter und beide Abfindungen für die Fläche einstellen; sie sind mit den Eingabefeldern und den übrigen Diagramm-Reglern gekoppelt.</p>
       <div class="chart-controls surface-controls">
         <div>
           <label for="surfaceGross1Slider">Brutto Partner #1 <output id="surfaceGross1Value"></output></label>
           <input id="surfaceGross1Slider" type="range" data-target="gross1" aria-label="Brutto Partner #1 in der 3D-Fläche">
-          <span class="optimum-hint" data-optimum="p1"></span>
         </div>
         <div>
           <label for="surfaceGross2Slider">Brutto Partner #2 <output id="surfaceGross2Value"></output></label>
           <input id="surfaceGross2Slider" type="range" data-target="gross2" aria-label="Brutto Partner #2 in der 3D-Fläche">
-          <span class="optimum-hint" data-optimum="p2"></span>
         </div>
         <div>
           <label for="surfaceAbf1Slider">Abfindung Partner #1 <output id="surfaceAbf1Value"></output></label>
@@ -720,12 +718,10 @@
         <div>
           <label for="abfWorkSlider">Brutto Partner #1 im Abfindungsjahr <output id="abfWorkValue"></output></label>
           <input id="abfWorkSlider" type="range" data-target="gross1" aria-label="Brutto Partner #1 im Abfindungsjahr">
-          <span class="optimum-hint" data-optimum="p1"></span>
         </div>
         <div data-partner="2">
           <label for="abfWork2Slider">Brutto Partner #2 im Abfindungsjahr <output id="abfWork2Value"></output></label>
           <input id="abfWork2Slider" type="range" data-target="gross2" aria-label="Brutto Partner #2 im Abfindungsjahr">
-          <span class="optimum-hint" data-optimum="p2"></span>
         </div>
         <div>
           <label for="abfWorkAbfSlider">Abfindung Partner #1 <output id="abfWorkAbfValue"></output></label>
@@ -2994,21 +2990,21 @@ function chartNetBruttoMap(input, data = computeHeatmapData(input)) {
     };
     optimumLine(optimum.byRow, COLORS.opt_g1, "6 3", jointAllowed ? "Opt. Partner #1 je Partner #2" : "Optimum",
       jointAllowed
-        ? "Bestes Gehalt von Partner #1 für jedes Gehalt von Partner #2: höchste Nettoquote"
-        : "Bestes Gehalt von Partner #1: höchste Nettoquote");
+        ? "Höchste Nettoquote für Partner #1 bei jedem Gehalt von Partner #2"
+        : "Höchste Nettoquote für Partner #1");
     const optimumPoint = (point, color, titleFor) => {
       if (!point) return;
       s += `<circle cx="${mapX(point.g1).toFixed(1)}" cy="${mapY(point).toFixed(1)}" r="4"
               fill="${COLORS.halo}" stroke="${color}" stroke-width="2"><title>${titleFor(point)}</title></circle>`;
     };
     optimumPoint(optimum.currentByRow, COLORS.opt_g1, p => jointAllowed
-      ? `Bestes Gehalt von Partner #1 bei Gehalt von Partner #2 ${money(g2cur)}: ${money(p.g1)}, Nettoquote ${pct(p.quote * 100)}`
-      : `Bestes Gehalt: ${money(p.g1)}, Nettoquote ${pct(p.quote * 100)}`);
+      ? `Optimum Partner #1 bei Gehalt von Partner #2 ${money(g2cur)}: ${money(p.g1)}, Nettoquote ${pct(p.quote * 100)}`
+      : `Optimum: ${money(p.g1)}, Nettoquote ${pct(p.quote * 100)}`);
     if (jointAllowed) {
       optimumLine(optimum.byCol, COLORS.opt_g2, "2 3", "Opt. Partner #2 je Partner #1",
-        "Bestes Gehalt von Partner #2 für jedes Gehalt von Partner #1: höchste Nettoquote");
+        "Höchste Nettoquote für Partner #2 bei jedem Gehalt von Partner #1");
       optimumPoint(optimum.currentByCol, COLORS.opt_g2, p =>
-        `Bestes Gehalt von Partner #2 bei Gehalt von Partner #1 ${money(g1cur)}: ${money(p.g2)}, Nettoquote ${pct(p.quote * 100)}`);
+        `Optimum Partner #2 bei Gehalt von Partner #1 ${money(g1cur)}: ${money(p.g2)}, Nettoquote ${pct(p.quote * 100)}`);
     }
   }
   CONFIG.charts.common.tick_fractions.forEach(f => {
@@ -3226,9 +3222,9 @@ function chartNetBruttoSurface(input, data = computeHeatmapData(input)) {
         `text-anchor="${anchor}" font-size="9" font-weight="700" fill="${color}" paint-order="stroke" stroke="${COLORS.halo}" stroke-width="3"`);
     };
     optimumSurfaceLine(optimum.byRow, COLORS.opt_g1, "6 3", "Opt. Partner #1 je Partner #2",
-      "Bestes Gehalt von Partner #1 für jedes Gehalt von Partner #2: höchste Nettoquote");
+      "Höchste Nettoquote für Partner #1 bei jedem Gehalt von Partner #2");
     optimumSurfaceLine(optimum.byCol, COLORS.opt_g2, "2 3", "Opt. Partner #2 je Partner #1",
-      "Bestes Gehalt von Partner #2 für jedes Gehalt von Partner #1: höchste Nettoquote");
+      "Höchste Nettoquote für Partner #2 bei jedem Gehalt von Partner #1");
     const optimumSurfacePoint = (point, color, titleFor) => {
       if (!point) return;
       const u = (point.g1 - xMin) / span, v = (point.g2 - xMin) / span;
@@ -3236,9 +3232,9 @@ function chartNetBruttoSurface(input, data = computeHeatmapData(input)) {
               fill="${COLORS.halo}" stroke="${color}" stroke-width="2"><title>${titleFor(point)}</title></circle>`;
     };
     optimumSurfacePoint(optimum.currentByRow, COLORS.opt_g1, p =>
-      `Bestes Gehalt von Partner #1 bei Gehalt von Partner #2 ${money(g2cur)}: ${money(p.g1)}, Nettoquote ${pct(p.quote * 100)}`);
+      `Optimum Partner #1 bei Gehalt von Partner #2 ${money(g2cur)}: ${money(p.g1)}, Nettoquote ${pct(p.quote * 100)}`);
     optimumSurfacePoint(optimum.currentByCol, COLORS.opt_g2, p =>
-      `Bestes Gehalt von Partner #2 bei Gehalt von Partner #1 ${money(g1cur)}: ${money(p.g2)}, Nettoquote ${pct(p.quote * 100)}`);
+      `Optimum Partner #2 bei Gehalt von Partner #1 ${money(g1cur)}: ${money(p.g2)}, Nettoquote ${pct(p.quote * 100)}`);
   }
 
   // Z axis.
@@ -4155,27 +4151,6 @@ function renderHeatmap() {
       ? "Die Heatmap zeigt alle Gehälter beider Partner; die 3D-Fläche darunter zeigt dasselbe Raster räumlich."
       : "Die Heatmap zeigt in diesem Modus nur das Gehalt von Partner #1; eine Tiefenachse entfällt.";
   }
-  renderGrossOptimumHints(data);
-}
-
-function renderGrossOptimumHints(data) {
-  const opt = data.optimum || {};
-  const textFor = (point, partnerLabel, fixedLabel, fixedValue, key) => point
-    ? `Bestes Gehalt von ${partnerLabel} bei Gehalt von ${fixedLabel} ${money(fixedValue)}: ${money(point[key])} · Nettoquote ${pct(point.quote * 100)}`
-    : `Bestes Gehalt von ${partnerLabel}: im gezeigten Bereich kein Optimum.`;
-  const single = data.jointAllowed === false;
-  const texts = single ? {
-    p1: opt.currentByRow
-      ? `Bestes Gehalt: ${money(opt.currentByRow.g1)} · Nettoquote ${pct(opt.currentByRow.quote * 100)}`
-      : "Bestes Gehalt: im gezeigten Bereich nicht bestimmt.",
-    p2: ""
-  } : {
-    p1: textFor(opt.currentByRow, "Partner #1", "Partner #2", data.g2cur, "g1"),
-    p2: textFor(opt.currentByCol, "Partner #2", "Partner #1", data.g1cur, "g2")
-  };
-  document.querySelectorAll("[data-optimum]").forEach(el => {
-    el.textContent = texts[el.dataset.optimum] || "";
-  });
 }
 
 function renderAbfWorkCharts() {

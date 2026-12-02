@@ -922,8 +922,9 @@ all gross plots, the labelled 3D depth axis, positive-only worst-case markers in
 both AbfWork and the heatmap/3D ridges, negative Partner #1 and Partner #2
 salaries with negative net values and axis/scale labels, the red/green
 compact-curve comparison label, the income/expense badges and field borders,
-the absence of the separate advisory callout, the optimum-value readouts under
-all eight gross sliders while the two optimum curves stay hidden, and
+the absence of the separate advisory callout, the absence of the repeated
+optimum-value readouts under the eight gross sliders while the two optimum
+curves stay hidden, and
 axis-limit drag zoom on only the two named line charts: the SVG viewBox and
 stroke widths stay unchanged, the axis labels change, heatmap data is
 untouched, the German `↺ Zoom aufheben` button restores the limits, and zoom

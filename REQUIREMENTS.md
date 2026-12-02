@@ -344,10 +344,11 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   Partner #1 salary.
   Their drawing code is kept but disabled by
   `CONFIG.general.show_optimum_curves = false`; while hidden, neither curve,
-  current-point marker nor legend entry is rendered. The optimum data still
-  drives compact German readouts under every gross slider (input card, both
-  chart slider rows and the Abfindungsjahr row) with the corresponding optimum
-  and its Nettoquote.
+  current-point marker nor legend entry is rendered. There must be no
+  optimum-value readout under any gross slider (input card, heatmap, 3D surface
+  or Abfindungsjahr row): the repeated salary-optimum readouts were removed
+  because they were confusing. Current input, net and Nettoquote remain visible
+  in the crosshair labels and cell tooltips.
 - Changing Abfindung sliders must visibly change the fills and EUR scale.
 - A second pure-SVG 3D surface shows the same computed cells, with height and
   colour encoding the best absolute net. It marks the highest net in the grid
