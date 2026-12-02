@@ -980,10 +980,16 @@ function annotateAcronyms(root = document.body) {
 function lookup(year, tariff, zve) {
   const rows = TABLES[year][tariff];
   const factor = tariff === "split" ? 2 : 1;
-  const grundfreibetrag = PARAMS[year].grundfreibetrag * factor;
+  // PARAMS only covers the selectable years 2026-2028. Historical tables
+  // 2021-2025 are still used by the timeline charts, so they fall back to the
+  // plain table interpolation without the extra Grundfreibetrag knot.
+  const params = PARAMS[year];
+  const grundfreibetrag = params && Number.isFinite(params.grundfreibetrag)
+    ? params.grundfreibetrag * factor
+    : null;
   const first = rows[0][0], last = rows[rows.length - 1][0];
   const zero = { est: 0, solzu: 0, kist8: 0, kist9: 0 };
-  if (zve <= Math.max(first, grundfreibetrag)) return zero;
+  if (zve <= (grundfreibetrag === null ? first : Math.max(first, grundfreibetrag))) return zero;
   if (zve >= last) {
     const a = rows[rows.length - 2], b = rows[rows.length - 1];
     const t = (zve - a[0]) / (b[0] - a[0]);
@@ -999,7 +1005,7 @@ function lookup(year, tariff, zve) {
     rows.length - 2
   );
   const b = rows[i + 1];
-  const a = rows[i][0] < grundfreibetrag && grundfreibetrag < b[0]
+  const a = grundfreibetrag !== null && rows[i][0] < grundfreibetrag && grundfreibetrag < b[0]
     ? [grundfreibetrag, 0, 0, 0, 0]
     : rows[i];
   const t = (zve - a[0]) / (b[0] - a[0]);
@@ -2050,6 +2056,10 @@ function enforceOptimizationCaps() {
 }
 
 function readInputs() {
+  const year = document.getElementById("year").value;
+  if (!PARAMS[year]) {
+    throw new Error("Bitte gültiges Steuerjahr wählen.");
+  }
   // Kein Optimierungswert darf über seinem aktuellen Höchstbetrag bleiben.
   enforceOptimizationCaps();
   const jointAllowed = document.getElementById("jointAllowed").checked !== false;
@@ -2085,7 +2095,7 @@ function readInputs() {
     }
     const minijobMode = readMinijobMode(suffix);
     const minijobGross = num("minijobGross" + suffix);
-    const minijobMax = Math.min(L.minijob.max, PARAMS[document.getElementById("year").value].minijob_annual);
+    const minijobMax = Math.min(L.minijob.max, PARAMS[year].minijob_annual);
     if (!Number.isFinite(minijobGross) || minijobGross < L.minijob.min || minijobGross > minijobMax) {
       throw new Error(`Bitte gültiges Minijob-Brutto für ${label} eingeben (${L.minijob.min}–${minijobMax} €).`);
     }
@@ -2141,7 +2151,7 @@ function readInputs() {
   const code = document.getElementById("state").value;
   const [short, name, kirchensteuer, saxony] = STATES.find(s => s[0] === code);
   return {
-    year: document.getElementById("year").value,
+    year,
     people,
     children,
     childUnder25: document.getElementById("childrenUnder25").checked,
@@ -5434,7 +5444,9 @@ function applyConfigToInputs() {
     option.textContent = `${year} (${p.year_status || (p.draft ? "Regierungsentwurf" : "endgültige Werte")})`;
     yearSel.appendChild(option);
   });
-  yearSel.value = String(D.year);
+  const savedYear = String(D.year);
+  yearSel.value = Object.prototype.hasOwnProperty.call(PARAMS, savedYear)
+    ? savedYear : String(CONFIG.defaults.year);
   document.getElementById("yearHint").textContent = CONFIG.notes.year_hint;
 
   const stateSel = document.getElementById("state");
@@ -5445,7 +5457,8 @@ function applyConfigToInputs() {
     option.textContent = name;
     stateSel.appendChild(option);
   });
-  stateSel.value = D.state;
+  stateSel.value = STATES.some(([code]) => code === D.state)
+    ? D.state : CONFIG.defaults.state;
 
   document.getElementById("jointAllowed").checked = D.joint_allowed !== false;
   const peakGross = D.joint_allowed !== false
