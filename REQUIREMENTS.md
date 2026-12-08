@@ -182,6 +182,27 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   employee RV, employer RV/KV/PV and Pauschsteuer information; the composition
   chart counts salary plus Minijob gross as income.
 
+### Midijobs
+
+- A Midijob is regular employment with a monthly gross above the Minijob
+  threshold and at most `2,000 EUR` (`603.01–2,000 EUR` in 2026). It is fully
+  taxable: the whole wage enters `zvE` and the ordinary Lohnsteuer; there is no
+  Pauschsteuer.
+- The Übergangsbereich reduces only the employee social-insurance contribution
+  (§ 20 Abs. 2a SGB IV); the employer pays the difference.
+- The calculator models the Übergangsbereich automatically. The Midijob wage is
+  entered in the normal gross field and the reduced assessment base is derived
+  from the monthly gross (`annual gross ÷ 12`); no separate wage field is added.
+- Inside the corridor the employee RV/AV/KV/PV contributions use `BE_AN`, the
+  childless care surcharge uses `BE`, and the employer share is the residual of
+  the total contribution. The `midijob_max_monthly` value comes from
+  `config.ini` (`2,000 EUR` in all selected years). Voluntary GKV is excluded
+  because it already uses its own contribution base; PKV uses the reduced base
+  only for RV/AV, while its private premiums and the full-wage GKV comparison
+  caps remain as entered.
+- The UI shows an active Übergangsbereich hint under the gross field and the
+  notes explain the tax treatment and the automatic derivation.
+
 ### Steueroptimierung im Abfindungsjahr
 
 - A dedicated German section collects genuine cash outflows and income for the
@@ -270,6 +291,10 @@ Provide a dependency-free HTML calculator that compares, for two partners:
   severance-inclusive net is in the **Abfindung** tab. In single mode the
   per-partner tables omit the redundant total column and show only `Partner #1`.
 - A small, muted `by gortego` credit appears below the main content.
+- A very small, low-contrast build label `Version <value>` appears in the
+  header, populated from `CONFIG.general.version`. It exists so the deployed
+  and local copies can be compared at a glance and is hidden in print and PDF
+  output.
 - The page favicon is an inline SVG data URI showing a white `€` on an
   accent-coloured rounded square; no external icon file or request is used.
 

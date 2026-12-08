@@ -77,7 +77,9 @@ interpreting the results.
    versteuert** or **Individuell versteuert** in the Minijob row and enter the
    annual gross amount. For the pauschal option, the **Befreiung von der
    Rentenversicherung** checkbox removes the separate employee pension
-   contribution.
+   contribution. A Midijob has no separate input: enter its wage in the
+   gross-salary field; the Übergangsbereich is derived automatically from the
+   monthly gross (see **Midijobs (Übergangsbereich)** below).
 4. Tick the church-tax checkboxes where applicable.
 5. Enter an optional one-off **Abfindung** for either parent (0 = none).
 6. Optional: in **Erweiterte Annahmen** change the GKV supplementary rate or
@@ -331,6 +333,29 @@ Nettoquote denominator and the voluntary-GKV Auto contribution base (capped at
 the KV/PV ceiling). It is also part of both sweep cache keys, so changing a
 Minijob mode, gross amount or exemption rebuilds the charts. Kindergeld remains
 in the Nettoquote numerator only.
+
+### Midijobs (Übergangsbereich)
+
+A Midijob is regular, social-insurance-liable employment with a monthly gross
+above the Minijob threshold and at most `2,000 EUR` (`603.01–2,000 EUR` in
+2026). It is fully taxable: the whole wage enters `zvE`, splitting and the
+ordinary Lohnsteuer, with no Pauschsteuer and no tax-free part.
+
+Only the employee social-insurance contribution is special. Under § 20 Abs. 2a
+SGB IV it is calculated on a reduced assessment base that rises from the Minijob
+threshold to `2,000 EUR`; the employer pays the difference. Above `2,000 EUR`
+the normal split applies.
+
+The calculator models the Übergangsbereich automatically. The Midijob wage is
+entered in the ordinary gross field; the reduced assessment base is derived from
+the monthly gross (`annual gross ÷ 12`), so no separate wage field is required.
+Inside `603.01–2,000 EUR` per month the employee RV/AV/KV/PV contributions are
+calculated from `BE_AN` rather than from the full wage, the childless care
+surcharge is charged on `BE`, and the employer share is shown as the residual of
+the total contribution. Voluntary GKV keeps its separately entered contribution
+base and is not treated as a Midijob. For PKV partners the reduced base changes
+only the RV/AV contributions; the private premiums and the full-wage GKV
+comparison caps stay as entered.
 
 ### Taxable income (`zvE`)
 
@@ -829,7 +854,9 @@ Sources:
 
 `config.ini` is the single source of truth for configurable values. It defines
 the default scenario, number/slider limits, tax parameters, federal states,
-colours, chart geometry and note text. The HTML file must not be edited by hand
+colours, chart geometry, note text and the small header build label
+(`general.version`). Increment that value before deploying so the online and
+local copies can be distinguished; the label is hidden in print and PDF output. The HTML file must not be edited by hand
 for these values: after changing the `.ini`, run `tools/generate_config.py` to
 embed it between the `CONFIG_START` / `CONFIG_END` markers. The browser never
 reads `config.ini`, so `index.html` remains dependency-free at runtime.
