@@ -1046,9 +1046,13 @@ and the current build renders eleven SVGs in joint mode.
 
 ## Disclaimer
 
-The 2027 values are based on a draft law and may change. This tool is a
-simplified estimate for comparison purposes only. It is not tax advice. For a
-binding calculation, consult a tax adviser. The scope notice described above is
-rendered visibly at the top of `index.html` in every theme and in print. German
-tax law on who may provide tax advice (including § 5 StBerG) requires separate
-legal review before this page is distributed to colleagues or published.
+This page is a proof of concept for AI coding training and is **not tax advice**.
+Any tax-related data, calculation, or result shown by this page must not be
+expected to be correct in any way. Do not use this page for tax-related analysis
+or decisions; use it only for vibe-coding purposes.
+
+The 2027/2028 values are draft/prognosis-based and may change. The calculator is a
+simplified demo model, not a binding calculation. The scope notice described
+above is rendered visibly at the top of `index.html` in every theme and in print.
+German tax law on who may provide tax advice (including § 5 StBerG) requires
+separate legal review before this page is distributed to colleagues or published.
